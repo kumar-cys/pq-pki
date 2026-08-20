@@ -145,6 +145,7 @@ def register_user(name: str, email: str, national_id: str, role: str = "STUDENT"
     db: Session = SessionLocal()
     user_id = uuid.uuid4().hex
     try:
+        from sqlalchemy.exc import IntegrityError
         db.add(
             UserRecord(
                 user_id=user_id,
@@ -158,6 +159,9 @@ def register_user(name: str, email: str, national_id: str, role: str = "STUDENT"
             )
         )
         db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise ValueError("A user with this Email or National ID already exists.") from exc
     finally:
         db.close()
 
