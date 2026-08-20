@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage: {{ course.title if course else 'New Course' }} — PQ-PKI Secure LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',sans-serif;background:#0c0c0f;color:#e4e4e7;min-height:100vh}
+        .nav{background:rgba(22,22,26,0.95);border-bottom:1px solid rgba(255,255,255,0.08);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+        .nav-brand{font-weight:700;font-size:1.1rem;color:#f97316}
+        .container{max-width:1000px;margin:0 auto;padding:32px 24px}
+        h1{font-size:1.5rem;font-weight:700;color:#fff;margin-bottom:8px}h1 span{background:linear-gradient(135deg,#f97316,#ea580c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .meta-bar{display:flex;gap:16px;align-items:center;margin-bottom:32px;font-size:0.85rem;color:#71717a}
+        .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:0.7rem;font-weight:600}
+        .badge-draft{background:rgba(234,179,8,0.15);color:#eab308}.badge-published{background:rgba(34,197,94,0.15);color:#22c55e}
+        .section{background:rgba(24,24,27,0.65);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:24px;margin-bottom:20px}
+        .section h2{font-size:1.1rem;font-weight:600;color:#fff;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+        .module-block{border:1px solid rgba(255,255,255,0.06);border-radius:12px;margin-bottom:16px;overflow:hidden}
+        .module-header{background:rgba(0,0,0,0.2);padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+        .module-header h3{font-size:0.95rem;color:#fff}
+        .module-body{padding:12px 20px}
+        .item-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-size:0.85rem}
+        .item-row:last-child{border-bottom:none}
+        .item-row .name{color:#d4d4d8}.item-row .type{color:#71717a;font-size:0.75rem}
+        .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:0.8rem;font-weight:500;cursor:pointer;border:none;text-decoration:none;transition:all 0.2s}
+        .btn-primary{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff}.btn-primary:hover{filter:brightness(1.1)}
+        .btn-outline{background:transparent;color:#f97316;border:1px solid rgba(249,115,22,0.3)}.btn-outline:hover{background:rgba(249,115,22,0.1)}
+        .btn-danger{background:transparent;color:#ef4444;border:1px solid rgba(239,68,68,0.3)}.btn-sm{padding:5px 10px;font-size:0.75rem}
+        .btn-success{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:200}.modal-overlay.active{display:flex}
+        .modal{background:#18181b;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:32px;width:90%;max-width:600px;max-height:80vh;overflow-y:auto}
+        .modal h3{color:#fff;margin-bottom:20px}
+        .fg{margin-bottom:16px}.fg label{display:block;font-size:0.85rem;color:#a1a1aa;margin-bottom:6px}
+        .fg input,.fg textarea,.fg select{width:100%;padding:10px 14px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:0.9rem;font-family:inherit}
+        .fg textarea{min-height:80px;resize:vertical}
+        .form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+        .q-block{background:rgba(0,0,0,0.2);border-radius:8px;padding:12px;margin-bottom:12px}
+        .q-block h4{font-size:0.85rem;color:#f97316;margin-bottom:8px}
+        .q-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">PQ-PKI Secure LMS</div>
+        <div style="display:flex;gap:12px;align-items:center">
+            <a href="/lms" style="color:#a1a1aa;text-decoration:none;font-size:0.85rem">Dashboard</a>
+            <span style="color:#a1a1aa;font-size:0.85rem">{{ user.name }}</span>
+        </div>
+    </nav>
+    <div class="container">
+        {% if course %}
+        <h1>Manage: <span>{{ course.title }}</span></h1>
+        <div class="meta-bar">
+            <span class="badge {{ 'badge-published' if course.status == 'PUBLISHED' else 'badge-draft' }}">{{ course.status }}</span>
+            <span>👥 {{ student_count }} students</span>
+            {% if course.status == 'DRAFT' %}
+            <button onclick="publishCourse()" class="btn btn-success btn-sm">Publish Course</button>
+            {% endif %}
+        </div>
+
+        <!-- Modules -->
+        <div class="section">
+            <h2>Modules & Content <button onclick="showModal('module')" class="btn btn-outline btn-sm">+ Add Module</button></h2>
+            {% if module_data %}
+            {% for md in module_data %}
+            <div class="module-block">
+                <div class="module-header">
+                    <h3>📘 {{ md.module.title }}</h3>
+                    <div style="display:flex;gap:6px">
+                        <button onclick="showModal('lesson','{{ md.module.id }}')" class="btn btn-outline btn-sm">+ Lesson</button>
+                        <button onclick="showModal('quiz','{{ md.module.id }}')" class="btn btn-outline btn-sm">+ Quiz</button>
+                        <button onclick="showModal('assignment','{{ md.module.id }}')" class="btn btn-outline btn-sm">+ Assignment</button>
+                        <button onclick="deleteModule('{{ md.module.id }}')" class="btn btn-danger btn-sm">✕</button>
+                    </div>
+                </div>
+                <div class="module-body">
+                    {% for l in md.lessons %}
+                    <div class="item-row">
+                        <div><span class="name">📄 {{ l.title }}</span> <span class="type">({{ l.duration or 0 }} min)</span></div>
+                        <button onclick="deleteLesson('{{ l.id }}')" class="btn btn-danger btn-sm">✕</button>
+                    </div>
+                    {% endfor %}
+                    {% for q in md.quizzes %}
+                    <div class="item-row">
+                        <div><span class="name">❓ Quiz: {{ q.title }}</span> <span class="type">({{ q.question_count }} questions)</span></div>
+                    </div>
+                    {% endfor %}
+                    {% for a in md.assignments %}
+                    <div class="item-row">
+                        <div><span class="name">📝 Assignment: {{ a.title }}</span> <span class="type">(Max: {{ a.max_score }})</span></div>
+                    </div>
+                    {% endfor %}
+                    {% if not md.lessons and not md.quizzes and not md.assignments %}
+                    <div class="item-row"><span class="name" style="color:#52525b">No content yet</span></div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p style="color:#52525b;text-align:center;padding:24px">No modules yet. Add your first module to start building content.</p>
+            {% endif %}
+        </div>
+
+        <!-- Exams -->
+        <div class="section">
+            <h2>Final Exams <button onclick="showModal('exam')" class="btn btn-outline btn-sm">+ Add Exam</button></h2>
+            {% if exams %}
+            {% for ex in exams %}
+            <div class="item-row">
+                <div><span class="name">📋 {{ ex.title }}</span> <span class="type">({{ ex.question_count }} questions, {{ ex.time_limit }} min)</span></div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p style="color:#52525b;text-align:center;padding:16px">No exams yet.</p>
+            {% endif %}
+        </div>
+        {% else %}
+        <h1>Create <span>New Course</span></h1>
+        <p style="color:#71717a;margin-bottom:24px">Course created! Use the management page to add content.</p>
+        {% endif %}
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent"></div>
+    </div>
+
+    <script>
+    const courseId = '{{ course.id if course else "" }}';
+    function showModal(type, moduleId) {
+        const m = document.getElementById('modalContent');
+        const templates = {
+            module: `<h3>Add Module</h3>
+                <div class="fg"><label>Title</label><input id="mTitle" placeholder="Module title"></div>
+                <div class="fg"><label>Description</label><textarea id="mDesc" placeholder="Module description"></textarea></div>
+                <div class="form-actions"><button onclick="closeModal()" class="btn btn-outline btn-sm">Cancel</button><button onclick="addModule()" class="btn btn-primary btn-sm">Add Module</button></div>`,
+            lesson: `<h3>Add Lesson</h3>
+                <div class="fg"><label>Title</label><input id="lTitle" placeholder="Lesson title"></div>
+                <div class="fg"><label>Content (HTML)</label><textarea id="lContent" placeholder="Lesson content..."></textarea></div>
+                <div class="fg"><label>Video URL (optional)</label><input id="lVideo" placeholder="https://..."></div>
+                <div class="fg"><label>Duration (min)</label><input id="lDur" type="number" value="10"></div>
+                <input type="hidden" id="lModuleId" value="${moduleId}">
+                <div class="form-actions"><button onclick="closeModal()" class="btn btn-outline btn-sm">Cancel</button><button onclick="addLesson()" class="btn btn-primary btn-sm">Add Lesson</button></div>`,
+            quiz: `<h3>Add Quiz</h3>
+                <div class="fg"><label>Title</label><input id="qTitle" placeholder="Quiz title"></div>
+                <div class="fg"><label>Time Limit (min)</label><input id="qTime" type="number" value="15"></div>
+                <div class="fg"><label>Pass %</label><input id="qPass" type="number" value="50"></div>
+                <input type="hidden" id="qModuleId" value="${moduleId}">
+                <div id="questionsArea"></div>
+                <button onclick="addQuestionField()" class="btn btn-outline btn-sm" style="margin:8px 0">+ Add Question</button>
+                <div class="form-actions"><button onclick="closeModal()" class="btn btn-outline btn-sm">Cancel</button><button onclick="addQuiz()" class="btn btn-primary btn-sm">Create Quiz</button></div>`,
+            assignment: `<h3>Add Assignment</h3>
+                <div class="fg"><label>Title</label><input id="aTitle" placeholder="Assignment title"></div>
+                <div class="fg"><label>Description</label><textarea id="aDesc" placeholder="Instructions..."></textarea></div>
+                <div class="fg"><label>Max Score</label><input id="aScore" type="number" value="100"></div>
+                <input type="hidden" id="aModuleId" value="${moduleId}">
+                <div class="form-actions"><button onclick="closeModal()" class="btn btn-outline btn-sm">Cancel</button><button onclick="addAssignment()" class="btn btn-primary btn-sm">Create</button></div>`,
+            exam: `<h3>Add Final Exam</h3>
+                <div class="fg"><label>Title</label><input id="eTitle" placeholder="Final Exam"></div>
+                <div class="fg"><label>Instructions</label><textarea id="eInstr" placeholder="Exam rules..."></textarea></div>
+                <div class="fg"><label>Time Limit (min)</label><input id="eTime" type="number" value="60"></div>
+                <div class="fg"><label>Pass %</label><input id="ePass" type="number" value="50"></div>
+                <div id="examQuestionsArea"></div>
+                <button onclick="addExamQuestionField()" class="btn btn-outline btn-sm" style="margin:8px 0">+ Add Question</button>
+                <div class="form-actions"><button onclick="closeModal()" class="btn btn-outline btn-sm">Cancel</button><button onclick="addExam()" class="btn btn-primary btn-sm">Create Exam</button></div>`,
+        };
+        m.innerHTML = templates[type] || '';
+        document.getElementById('modalOverlay').classList.add('active');
+    }
+    function closeModal(){document.getElementById('modalOverlay').classList.remove('active')}
+    let qCount=0,eqCount=0;
+    function addQuestionField(){
+        qCount++;
+        document.getElementById('questionsArea').innerHTML+=`<div class="q-block"><h4>Question ${qCount}</h4>
+            <div class="fg"><input id="qq${qCount}" placeholder="Question text"></div>
+            <div class="q-grid"><input id="qa${qCount}" placeholder="Option A"><input id="qb${qCount}" placeholder="Option B"><input id="qc${qCount}" placeholder="Option C"><input id="qd${qCount}" placeholder="Option D"></div>
+            <div class="fg" style="margin-top:8px"><label>Correct Answer</label><select id="qans${qCount}"><option>A</option><option>B</option><option>C</option><option>D</option></select></div></div>`;
+    }
+    function addExamQuestionField(){
+        eqCount++;
+        document.getElementById('examQuestionsArea').innerHTML+=`<div class="q-block"><h4>Question ${eqCount}</h4>
+            <div class="fg"><input id="eq${eqCount}" placeholder="Question text"></div>
+            <div class="q-grid"><input id="ea${eqCount}" placeholder="Option A"><input id="eb${eqCount}" placeholder="Option B"><input id="ec${eqCount}" placeholder="Option C"><input id="ed${eqCount}" placeholder="Option D"></div>
+            <div class="fg" style="margin-top:8px"><label>Correct Answer</label><select id="eans${eqCount}"><option>A</option><option>B</option><option>C</option><option>D</option></select></div></div>`;
+    }
+    async function addModule(){
+        const r=await fetch('/api/modules',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({course_id:courseId,title:document.getElementById('mTitle').value,description:document.getElementById('mDesc').value})});
+        if((await r.json()).module_id)location.reload();
+    }
+    async function addLesson(){
+        const r=await fetch('/api/lessons',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({module_id:document.getElementById('lModuleId').value,title:document.getElementById('lTitle').value,content:document.getElementById('lContent').value,video_url:document.getElementById('lVideo').value,duration:parseInt(document.getElementById('lDur').value)})});
+        if((await r.json()).lesson_id)location.reload();
+    }
+    async function addQuiz(){
+        const questions=[];
+        for(let i=1;i<=qCount;i++){questions.push({question_text:document.getElementById(`qq${i}`).value,option_a:document.getElementById(`qa${i}`).value,option_b:document.getElementById(`qb${i}`).value,option_c:document.getElementById(`qc${i}`).value,option_d:document.getElementById(`qd${i}`).value,correct_answer:document.getElementById(`qans${i}`).value})}
+        await fetch('/api/quizzes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({module_id:document.getElementById('qModuleId').value,title:document.getElementById('qTitle').value,time_limit:parseInt(document.getElementById('qTime').value),pass_percentage:parseFloat(document.getElementById('qPass').value),questions})});
+        location.reload();
+    }
+    async function addAssignment(){
+        await fetch('/api/assignments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({module_id:document.getElementById('aModuleId').value,title:document.getElementById('aTitle').value,description:document.getElementById('aDesc').value,max_score:parseFloat(document.getElementById('aScore').value)})});
+        location.reload();
+    }
+    async function addExam(){
+        const questions=[];
+        for(let i=1;i<=eqCount;i++){questions.push({question_text:document.getElementById(`eq${i}`).value,option_a:document.getElementById(`ea${i}`).value,option_b:document.getElementById(`eb${i}`).value,option_c:document.getElementById(`ec${i}`).value,option_d:document.getElementById(`ed${i}`).value,correct_answer:document.getElementById(`eans${i}`).value})}
+        await fetch('/api/exams',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({course_id:courseId,title:document.getElementById('eTitle').value,instructions:document.getElementById('eInstr').value,time_limit:parseInt(document.getElementById('eTime').value),pass_percentage:parseFloat(document.getElementById('ePass').value),questions})});
+        location.reload();
+    }
+    async function deleteModule(id){if(confirm('Delete this module?'))await fetch(`/api/modules/${id}`,{method:'DELETE'});location.reload()}
+    async function deleteLesson(id){if(confirm('Delete this lesson?'))await fetch(`/api/lessons/${id}`,{method:'DELETE'});location.reload()}
+    async function publishCourse(){
+        if(!confirm('Publish course? Students will be able to enroll.'))return;
+        await fetch(`/api/courses/${courseId}/publish`,{method:'POST'});location.reload();
+    }
+    </script>
+</body>
+</html>

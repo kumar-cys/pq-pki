@@ -23,6 +23,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from sqlalchemy.orm import Session as DBSession
 
 from auth import (
     authenticate_user,
@@ -30,7 +31,9 @@ from auth import (
     init_portal_db,
     register_user,
     verify_challenge,
+    UserRecord,
 )
+from database import SessionLocal
 from session_manager import create_session, destroy_session, get_session
 from rbac import get_current_user, get_optional_user, require_role, Role
 
@@ -194,6 +197,22 @@ async def api_auth_verify(request: Request):
 
         auth_result = verify_challenge(user_id, signature_b64)
 
+        # Audit logging for auth attempts
+        try:
+            from lms_models import AuditLog
+            db = SessionLocal()
+            client_ip = request.headers.get("x-real-ip", request.client.host if request.client else "")
+            action = "PQ_LOGIN_SUCCESS" if auth_result["authenticated"] else "PQ_LOGIN_FAILED"
+            db.add(AuditLog(
+                user_id=user_id, action=action,
+                resource="PQ Challenge-Response", status="SUCCESS" if auth_result["authenticated"] else "FAILED",
+                ip_address=client_ip,
+            ))
+            db.commit()
+            db.close()
+        except Exception:
+            pass
+
         if auth_result["authenticated"]:
             # Create session
             response = JSONResponse(auth_result)
@@ -305,9 +324,10 @@ async def dashboard(request: Request):
     user = get_session(request)
     if not user:
         return RedirectResponse(url="/login", status_code=302)
-    return templates.TemplateResponse(
-        "dashboard.html", {"request": request, "user": user, "user_info": user}
-    )
+    # Role-based dashboard routing
+    if user.get("role") == "ADMIN":
+        return RedirectResponse(url="/admin", status_code=302)
+    return RedirectResponse(url="/lms", status_code=302)
 
 
 @app.get("/logout", summary="Logout via GET")
@@ -323,6 +343,74 @@ async def logout(request: Request):
 @app.get("/health", summary="Portal health check")
 async def health():
     return {"service": "pq-portal", "status": "healthy", "version": "2.0.0"}
+
+
+# ── Admin Dashboard ──────────────────────────────────────────────────────────
+
+
+@app.get("/admin", response_class=HTMLResponse, summary="Admin Security Dashboard")
+async def admin_dashboard(request: Request, user: dict = Depends(require_role(Role.ADMIN))):
+    return templates.TemplateResponse("admin_dashboard.html", {"request": request, "user": user})
+
+
+@app.get("/admin/users", response_class=HTMLResponse, summary="Admin User Management")
+async def admin_users_page(request: Request, user: dict = Depends(require_role(Role.ADMIN))):
+    return templates.TemplateResponse("admin_users.html", {"request": request, "user": user})
+
+
+@app.get("/admin/audit", response_class=HTMLResponse, summary="Audit Logs")
+async def admin_audit_page(request: Request, user: dict = Depends(require_role(Role.ADMIN))):
+    return templates.TemplateResponse("admin_audit.html", {"request": request, "user": user})
+
+
+@app.get("/admin/certificates", response_class=HTMLResponse, summary="Admin Certificate Management")
+async def admin_certificates_page(request: Request, user: dict = Depends(require_role(Role.ADMIN))):
+    return templates.TemplateResponse("admin_certificates.html", {"request": request, "user": user})
+
+
+# ── Public Pages (no login required) ─────────────────────────────────────────
+
+
+@app.get("/verify", response_class=HTMLResponse, summary="Public Certificate Verification")
+async def verify_page(request: Request):
+    return templates.TemplateResponse("verify.html", {"request": request})
+
+
+@app.get("/about-pq", response_class=HTMLResponse, summary="About PQ Security")
+async def about_pq_page(request: Request):
+    user = get_session(request)
+    return templates.TemplateResponse("about_pq.html", {"request": request, "user": user})
+
+
+# ── Security / PQ Performance Pages ──────────────────────────────────────────
+
+
+@app.get("/security/pq-performance", response_class=HTMLResponse, summary="PQ Performance Dashboard")
+async def pq_performance_page(request: Request, user: dict = Depends(get_current_user)):
+    return templates.TemplateResponse("security/pq_performance.html", {"request": request, "user": user})
+
+
+@app.get("/security/pq-comparison", response_class=HTMLResponse, summary="PQ Algorithm Comparison")
+async def pq_comparison_page(request: Request, user: dict = Depends(get_current_user)):
+    return templates.TemplateResponse("security/pq_comparison.html", {"request": request, "user": user})
+
+
+@app.get("/api/security/pq-benchmark", summary="Run PQ benchmarks")
+async def api_pq_benchmark(user: dict = Depends(get_current_user)):
+    try:
+        from pq_crypto_config import run_full_benchmark
+        return JSONResponse(run_full_benchmark())
+    except Exception as exc:
+        return JSONResponse({"error": str(exc)}, status_code=500)
+
+
+@app.get("/api/security/pq-profile", summary="Current PQ profile")
+async def api_pq_profile():
+    try:
+        from pq_crypto_config import get_profile_summary
+        return JSONResponse(get_profile_summary())
+    except Exception as exc:
+        return JSONResponse({"error": str(exc)}, status_code=500)
 
 
 # ── Live Demo Routes (preserved from original) ───────────────────────────────

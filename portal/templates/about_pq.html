@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Post-Quantum Security — PQ-PKI Secure LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',sans-serif;background:#0c0c0f;color:#e4e4e7;min-height:100vh}
+        .nav{background:rgba(22,22,26,0.95);border-bottom:1px solid rgba(255,255,255,0.08);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+        .nav-brand{font-weight:700;font-size:1.1rem;color:#f97316}
+        .container{max-width:900px;margin:0 auto;padding:48px 24px}
+        h1{font-size:2.5rem;font-weight:800;color:#fff;margin-bottom:16px;line-height:1.2}
+        h1 span{background:linear-gradient(135deg,#f97316,#ea580c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .lead{font-size:1.1rem;color:#a1a1aa;margin-bottom:48px;line-height:1.6}
+        .section{margin-bottom:48px}
+        .section h2{font-size:1.5rem;color:#fff;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+        .section p{color:#d4d4d8;line-height:1.7;margin-bottom:16px}
+        .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px;margin-top:24px}
+        .feature-card{background:rgba(24,24,27,0.65);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:24px;transition:transform 0.3s}
+        .feature-card:hover{transform:translateY(-4px);border-color:rgba(249,115,22,0.3)}
+        .feature-card .icon{font-size:2rem;margin-bottom:16px}
+        .feature-card h3{color:#fff;font-size:1.1rem;margin-bottom:8px}
+        .feature-card p{color:#a1a1aa;font-size:0.9rem;margin-bottom:0}
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">PQ-PKI Secure LMS</div>
+        <a href="/" style="color:#a1a1aa;text-decoration:none">Back to Login</a>
+    </nav>
+    <div class="container">
+        <h1>Why <span>Post-Quantum</span> Security?</h1>
+        <p class="lead">As quantum computers advance, traditional cryptographic systems like RSA and ECC are at risk of being broken by Shor's algorithm. Our LMS architecture proactively secures your educational data and credentials using NIST-standardized Post-Quantum Cryptography.</p>
+        
+        <div class="section">
+            <h2>⚛️ The Quantum Threat</h2>
+            <p>A sufficiently powerful quantum computer will be able to easily solve the mathematical problems (integer factorization and discrete logarithms) that protect nearly all modern digital communications. This threat affects authentication, secure web browsing, and digital signatures.</p>
+        </div>
+
+        <div class="section">
+            <h2>🛡️ Our Solution: ML-DSA (Dilithium)</h2>
+            <p>This platform uses <strong>Module-Lattice-Based Digital Signature Algorithm (ML-DSA)</strong>, derived from CRYSTALS-Dilithium. It is one of the primary algorithms standardized by NIST for post-quantum digital signatures.</p>
+            <p>Every login, certificate issuance, and administrative action is authenticated using ML-DSA signatures, ensuring that even if a quantum computer records the traffic today, it cannot forge signatures or break the authentication mechanism.</p>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="icon">🔒</div>
+                <h3>Lattice-Based Math</h3>
+                <p>Relies on the hardness of finding short vectors in high-dimensional lattices—a problem quantum computers struggle to solve.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">⚡</div>
+                <h3>High Performance</h3>
+                <p>ML-DSA offers extremely fast verification times, ensuring zero latency during secure logins and certificate validations.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📜</div>
+                <h3>Future-Proof Certificates</h3>
+                <p>Course completion certificates are cryptographically signed with PQ keys, guaranteeing their authenticity for decades to come.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

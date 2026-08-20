@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Certificates — PQ-PKI Secure LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',sans-serif;background:#0c0c0f;color:#e4e4e7;min-height:100vh}
+        .nav{background:rgba(22,22,26,0.95);border-bottom:1px solid rgba(255,255,255,0.08);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+        .nav-brand{font-weight:700;font-size:1.1rem;color:#f97316}
+        .nav-links{display:flex;gap:6px}.nav-links a{color:#a1a1aa;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:0.875rem;font-weight:500;transition:all 0.2s}.nav-links a:hover,.nav-links a.active{color:#fff;background:rgba(255,255,255,0.06)}
+        .container{max-width:1200px;margin:0 auto;padding:32px 24px}
+        h1{font-size:1.75rem;font-weight:700;color:#fff;margin-bottom:8px}h1 span{background:linear-gradient(135deg,#f97316,#ea580c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .subtitle{color:#71717a;margin-bottom:32px}
+        .certs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:20px}
+        .cert-card{background:rgba(24,24,27,0.65);border:1px solid rgba(255,255,255,0.06);border-radius:16px;overflow:hidden;transition:all 0.3s}
+        .cert-card:hover{border-color:rgba(249,115,22,0.3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+        .cert-header{background:linear-gradient(135deg,rgba(249,115,22,0.15),rgba(234,88,12,0.08));padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.04)}
+        .cert-header h3{font-size:1.05rem;color:#fff;margin-bottom:4px}
+        .cert-header .course{color:#f97316;font-size:0.85rem}
+        .cert-body{padding:20px 24px}
+        .cert-row{display:flex;justify-content:space-between;padding:8px 0;font-size:0.85rem;border-bottom:1px solid rgba(255,255,255,0.04)}
+        .cert-row:last-child{border-bottom:none}
+        .cert-row .label{color:#71717a}.cert-row .value{color:#e4e4e7;font-weight:500}
+        .cert-footer{padding:16px 24px;display:flex;gap:8px;border-top:1px solid rgba(255,255,255,0.04)}
+        .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:0.7rem;font-weight:600}
+        .badge-valid{background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.2)}
+        .badge-revoked{background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.2)}
+        .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:0.8rem;font-weight:500;cursor:pointer;border:none;text-decoration:none;transition:all 0.2s}
+        .btn-primary{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff}.btn-outline{background:transparent;color:#f97316;border:1px solid rgba(249,115,22,0.3)}
+        .btn-sm{padding:6px 12px;font-size:0.75rem}
+        .empty{text-align:center;padding:48px;color:#52525b}
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">PQ-PKI Secure LMS</div>
+        <div class="nav-links">
+            <a href="/lms">Dashboard</a><a href="/lms/catalog">Courses</a><a href="/lms/progress">Progress</a><a href="/lms/certificates" class="active">Certificates</a>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+            <span style="color:#a1a1aa;font-size:0.85rem">{{ user.name }}</span>
+            <a href="#" onclick="fetch('/api/auth/logout',{method:'POST'}).then(()=>location.href='/login')" class="btn btn-outline btn-sm">Logout</a>
+        </div>
+    </nav>
+    <div class="container">
+        <h1>My <span>Certificates</span></h1>
+        <p class="subtitle">Post-Quantum signed educational certificates issued upon course completion</p>
+
+        {% if certificates %}
+        <div class="certs-grid">
+            {% for cert in certificates %}
+            <div class="cert-card">
+                <div class="cert-header">
+                    <div style="display:flex;justify-content:space-between;align-items:start">
+                        <div>
+                            <h3>{{ cert.course_title }}</h3>
+                            <div class="course">{{ cert.student_name }}</div>
+                        </div>
+                        <span class="badge {{ 'badge-valid' if cert.status == 'VALID' else 'badge-revoked' }}">{{ cert.status }}</span>
+                    </div>
+                </div>
+                <div class="cert-body">
+                    <div class="cert-row"><span class="label">Serial</span><span class="value" style="font-family:monospace;font-size:0.8rem">{{ cert.cert_serial[:16] if cert.cert_serial else 'N/A' }}...</span></div>
+                    <div class="cert-row"><span class="label">Algorithm</span><span class="value">{{ cert.algorithm }}</span></div>
+                    <div class="cert-row"><span class="label">Profile</span><span class="value">{{ cert.security_profile }}</span></div>
+                    <div class="cert-row"><span class="label">Issued</span><span class="value">{{ cert.issued_at.strftime('%Y-%m-%d') if cert.issued_at else 'N/A' }}</span></div>
+                    <div class="cert-row"><span class="label">Instructor</span><span class="value">{{ cert.instructor_name or 'N/A' }}</span></div>
+                </div>
+                <div class="cert-footer">
+                    <a href="/lms/certificate/{{ cert.id }}" class="btn btn-primary btn-sm">View Details</a>
+                    <a href="/verify?cert_id={{ cert.cert_serial }}" class="btn btn-outline btn-sm" target="_blank">Verify</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">
+            <p>No certificates yet. Complete a course to earn your first PQ-signed certificate!</p>
+            <a href="/lms/catalog" class="btn btn-primary" style="margin-top:12px">Browse Courses</a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

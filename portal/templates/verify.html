@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Certificate Verification — PQ-PKI Secure LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',sans-serif;background:#0c0c0f;color:#e4e4e7;min-height:100vh;display:flex;flex-direction:column}
+        .nav{background:rgba(22,22,26,0.95);border-bottom:1px solid rgba(255,255,255,0.08);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between}
+        .nav-brand{font-weight:700;font-size:1.1rem;color:#f97316}
+        .container{max-width:800px;margin:48px auto;padding:0 24px;width:100%}
+        .verify-box{background:rgba(24,24,27,0.65);border:1px solid rgba(255,255,255,0.06);border-radius:24px;padding:48px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.4)}
+        .shield{font-size:4rem;margin-bottom:24px;background:linear-gradient(135deg,#f97316,#ea580c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        h1{font-size:2rem;font-weight:800;color:#fff;margin-bottom:12px}
+        p{color:#71717a;font-size:1.05rem;margin-bottom:32px;line-height:1.6}
+        .search-form{display:flex;gap:12px;margin-bottom:32px}
+        .search-form input{flex:1;padding:16px 24px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:1rem;font-family:inherit;transition:all 0.3s}
+        .search-form input:focus{border-color:#f97316;outline:none;box-shadow:0 0 0 2px rgba(249,115,22,0.2)}
+        .btn{padding:16px 32px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;border:none;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+        .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+        .btn:disabled{opacity:0.7;cursor:not-allowed}
+        #result{display:none;text-align:left;margin-top:32px;border-top:1px solid rgba(255,255,255,0.08);padding-top:32px}
+        .status-badge{display:inline-block;padding:8px 24px;border-radius:30px;font-size:1rem;font-weight:700;margin-bottom:24px}
+        .status-valid{background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.3)}
+        .status-invalid{background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.3)}
+        .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+        .detail-item .lbl{font-size:0.85rem;color:#71717a;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em}
+        .detail-item .val{font-size:1.05rem;color:#e4e4e7;font-weight:500;word-break:break-all}
+        .checks{margin-top:32px;background:rgba(0,0,0,0.2);border-radius:12px;padding:24px}
+        .checks h3{font-size:1rem;color:#fff;margin-bottom:16px}
+        .check-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+        .check-item:last-child{border-bottom:none}
+        .check-icon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0}
+        .c-pass{background:#22c55e;color:#fff}.c-fail{background:#ef4444;color:#fff}.c-warn{background:#eab308;color:#fff}
+        .loader{display:none;width:24px;height:24px;border:3px solid rgba(255,255,255,0.3);border-radius:50%;border-top-color:#fff;animation:spin 1s ease-in-out infinite}
+        @keyframes spin{to{transform:rotate(360deg)}}
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">PQ-PKI Public Trust</div>
+        <a href="/" style="color:#a1a1aa;text-decoration:none;font-size:0.9rem">Back to Portal</a>
+    </nav>
+    <div class="container">
+        <div class="verify-box">
+            <div class="shield">🛡️</div>
+            <h1>Verify Certificate</h1>
+            <p>Enter the Certificate Serial Number to verify its authenticity, Post-Quantum signature, and revocation status.</p>
+            
+            <form id="verifyForm" class="search-form" onsubmit="event.preventDefault(); verify()">
+                <input type="text" id="certId" placeholder="Enter Serial Number (e.g. 5f3a...)" required autocomplete="off">
+                <button type="submit" class="btn" id="verifyBtn">
+                    <span id="btnText">Verify Now</span>
+                    <div class="loader" id="loader"></div>
+                </button>
+            </form>
+
+            <div id="result"></div>
+        </div>
+    </div>
+    <script>
+        // Check URL params for cert_id
+        const params = new URLSearchParams(window.location.search);
+        if(params.has('cert_id')) {
+            document.getElementById('certId').value = params.get('cert_id');
+            verify();
+        }
+
+        async function verify() {
+            const certId = document.getElementById('certId').value.trim();
+            if(!certId) return;
+
+            const btn = document.getElementById('verifyBtn');
+            const btnText = document.getElementById('btnText');
+            const loader = document.getElementById('loader');
+            const res = document.getElementById('result');
+
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+            res.style.display = 'none';
+
+            try {
+                const resp = await fetch('/api/certificates/verify', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ cert_id: certId })
+                });
+                const data = await resp.json();
+                
+                let html = '';
+                if(data.valid) {
+                    const c = data.certificate;
+                    html = `
+                        <div style="text-align:center">
+                            <div class="status-badge status-valid">✓ VERIFIED AUTHENTIC</div>
+                        </div>
+                        <div class="detail-grid">
+                            <div class="detail-item"><div class="lbl">Student</div><div class="val">${c.student}</div></div>
+                            <div class="detail-item"><div class="lbl">Course</div><div class="val">${c.course}</div></div>
+                            <div class="detail-item"><div class="lbl">Algorithm</div><div class="val" style="color:#f97316">${c.algorithm}</div></div>
+                            <div class="detail-item"><div class="lbl">Issued Date</div><div class="val">${c.issued_at.split('T')[0]}</div></div>
+                        </div>
+                        <div class="checks">
+                            <h3>Cryptographic Checks</h3>
+                            <div class="check-item"><div class="check-icon c-pass">✓</div><div><strong>Database Match</strong><br><span style="font-size:0.85rem;color:#a1a1aa">Certificate found in registry</span></div></div>
+                            <div class="check-item"><div class="check-icon c-pass">✓</div><div><strong>Signature Verified</strong><br><span style="font-size:0.85rem;color:#a1a1aa">ML-DSA signature cryptographically valid</span></div></div>
+                            <div class="check-item"><div class="check-icon c-pass">✓</div><div><strong>OCSP Status: GOOD</strong><br><span style="font-size:0.85rem;color:#a1a1aa">Certificate has not been revoked</span></div></div>
+                            <div class="check-item"><div class="check-icon ${data.ct_status==='VERIFIED'?'c-pass':'c-warn'}">${data.ct_status==='VERIFIED'?'✓':'!'}</div><div><strong>Certificate Transparency Log</strong><br><span style="font-size:0.85rem;color:#a1a1aa">Status: ${data.ct_status}</span></div></div>
+                            ${data.merkle_proof ? `<div class="check-item"><div class="check-icon c-pass">✓</div><div><strong>Merkle Inclusion Proof</strong><br><span style="font-size:0.85rem;color:#a1a1aa">Cryptographically proven in CT Log</span></div></div>` : ''}
+                        </div>
+                    `;
+                } else {
+                    html = `
+                        <div style="text-align:center">
+                            <div class="status-badge status-invalid">✗ INVALID OR REVOKED</div>
+                            <h2 style="color:#ef4444;margin-bottom:12px">Verification Failed</h2>
+                            <p style="color:#e4e4e7;margin-bottom:0">${data.reason || 'Certificate could not be verified.'}</p>
+                        </div>
+                    `;
+                }
+                res.innerHTML = html;
+                res.style.display = 'block';
+            } catch(e) {
+                res.innerHTML = `<div style="text-align:center;color:#ef4444">An error occurred during verification. Please try again.</div>`;
+                res.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btnText.style.display = 'block';
+                loader.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

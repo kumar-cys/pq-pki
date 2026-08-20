@@ -2,58 +2,88 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Course Catalog - PQ-PKI LMS</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Catalog — PQ-PKI Secure LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background: #0c0c0f; color: #ededef; margin: 0; padding: 0; }
-        .nav { padding: 20px; background: #16161a; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; }
-        .nav a { color: #fff; text-decoration: none; margin-left: 20px; }
-        .container { max-width: 1000px; margin: 40px auto; padding: 20px; }
-        h1 { color: #e8530e; }
-        .card { background: #1e1e24; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
-        .btn { background: #22c55e; color: white; padding: 10px 15px; border-radius: 6px; text-decoration: none; border: none; cursor: pointer; }
+        *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',sans-serif;background:#0c0c0f;color:#e4e4e7;min-height:100vh}
+        .nav{background:rgba(22,22,26,0.95);border-bottom:1px solid rgba(255,255,255,0.08);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+        .nav-brand{font-weight:700;font-size:1.1rem;color:#f97316;display:flex;align-items:center;gap:8px}
+        .nav-links{display:flex;gap:6px}.nav-links a{color:#a1a1aa;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:0.875rem;font-weight:500;transition:all 0.2s}.nav-links a:hover,.nav-links a.active{color:#fff;background:rgba(255,255,255,0.06)}
+        .nav-user{display:flex;align-items:center;gap:12px}
+        .container{max-width:1200px;margin:0 auto;padding:32px 24px}
+        h1{font-size:1.75rem;font-weight:700;color:#fff;margin-bottom:8px}h1 span{background:linear-gradient(135deg,#f97316,#ea580c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .subtitle{color:#71717a;margin-bottom:32px}
+        .courses-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+        .course-card{background:rgba(24,24,27,0.65);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:24px;transition:all 0.3s}
+        .course-card:hover{border-color:rgba(249,115,22,0.3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+        .course-card h3{font-size:1.1rem;font-weight:600;color:#fff;margin-bottom:8px}
+        .course-card p{color:#71717a;font-size:0.875rem;margin-bottom:16px;line-height:1.5}
+        .course-card .meta{display:flex;flex-wrap:wrap;gap:12px;font-size:0.8rem;color:#52525b;margin-bottom:16px}
+        .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:0.7rem;font-weight:600}
+        .badge-level{background:rgba(99,102,241,0.15);color:#818cf8}
+        .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:8px;font-size:0.875rem;font-weight:500;cursor:pointer;border:none;text-decoration:none;transition:all 0.2s}
+        .btn-primary{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff}.btn-primary:hover{filter:brightness(1.1)}
+        .btn-outline{background:transparent;color:#a1a1aa;border:1px solid rgba(255,255,255,0.1)}.btn-sm{padding:6px 14px;font-size:0.8rem}
+        .btn-disabled{opacity:0.5;cursor:not-allowed;pointer-events:none}
+        .empty{text-align:center;padding:48px;color:#52525b}
     </style>
 </head>
 <body>
-    <div class="nav">
-        <div><strong>Course Catalog</strong></div>
-        <div>
-            <span>{{ user.name }}</span>
-            <a href="/lms">Dashboard</a>
-            <a href="/">Home</a>
-            <a href="#" onclick="logout()">Logout</a>
+    <nav class="nav">
+        <div class="nav-brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            PQ-PKI Secure LMS
         </div>
-    </div>
+        <div class="nav-links">
+            <a href="/lms">Dashboard</a>
+            <a href="/lms/catalog" class="active">Courses</a>
+            <a href="/lms/assignments">Assignments</a>
+            <a href="/lms/progress">Progress</a>
+            <a href="/lms/certificates">Certificates</a>
+        </div>
+        <div class="nav-user">
+            <span style="color:#a1a1aa;font-size:0.85rem">{{ user.name }}</span>
+            <a href="#" onclick="logout()" class="btn btn-outline btn-sm">Logout</a>
+        </div>
+    </nav>
     <div class="container">
-        <h1>Available Courses</h1>
-        
+        <h1>Course <span>Catalog</span></h1>
+        <p class="subtitle">Browse and enroll in post-quantum secured courses</p>
+
         {% if courses %}
+        <div class="courses-grid">
             {% for course in courses %}
-            <div class="card">
-                <h2>{{ course.title }}</h2>
-                <p>{{ course.description }}</p>
-                <button onclick="enroll('{{ course.id }}')" class="btn">Enroll Now</button>
+            <div class="course-card">
+                <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:8px">
+                    <h3>{{ course.title }}</h3>
+                    <span class="badge badge-level">{{ course.level or 'Beginner' }}</span>
+                </div>
+                <p>{{ course.description[:150] if course.description else 'No description available' }}{{ '...' if course.description and course.description|length > 150 else '' }}</p>
+                <div class="meta">
+                    <span>👤 {{ course.instructor_name }}</span>
+                    <span>👥 {{ course.student_count }} students</span>
+                    {% if course.category %}<span>📂 {{ course.category }}</span>{% endif %}
+                </div>
+                {% if course.is_enrolled %}
+                <a href="/lms/course/{{ course.id }}" class="btn btn-outline btn-sm">Continue Learning →</a>
+                {% else %}
+                <button onclick="enroll('{{ course.id }}')" class="btn btn-primary btn-sm">Enroll Now</button>
+                {% endif %}
             </div>
             {% endfor %}
+        </div>
         {% else %}
-            <p>No new courses available to enroll in.</p>
+        <div class="empty"><p>No courses available yet. Check back soon!</p></div>
         {% endif %}
     </div>
-
     <script>
-        async function enroll(courseId) {
-            const resp = await fetch('/lms/enroll/' + courseId, { method: 'POST' });
-            if (resp.ok) {
-                alert("Enrolled successfully!");
-                window.location.href = "/lms";
-            } else {
-                alert("Failed to enroll.");
-            }
-        }
-
-        async function logout() {
-            await fetch('/api/auth/logout', { method: 'POST' });
-            window.location.href = '/login';
+        async function logout(){await fetch('/api/auth/logout',{method:'POST'});window.location.href='/login'}
+        async function enroll(courseId){
+            const resp=await fetch(`/lms/enroll/${courseId}`,{method:'POST'});
+            const data=await resp.json();
+            if(data.status==='enrolled'){alert('Enrolled successfully!');window.location.href=`/lms/course/${courseId}`}
+            else{alert(data.error||'Enrollment failed')}
         }
     </script>
 </body>

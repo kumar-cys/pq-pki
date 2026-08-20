@@ -11,7 +11,9 @@ BOLD="\033[1m"
 RESET="\033[0m"
 
 echo -e "${BOLD}${CYAN}============================================${RESET}"
-echo -e "${BOLD}${CYAN}     PQ-PKI System Startup Script           ${RESET}"
+echo -e "${BOLD}${CYAN}     PQ-PKI System Startup Script           ${RE
+
+SET}"
 echo -e "${BOLD}${CYAN}============================================${RESET}\n"
 
 # ── 1. Check prerequisites ────────────────────────────────────────────────────

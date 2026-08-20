@@ -2,48 +2,185 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Instructor Dashboard - PQ-PKI LMS</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Dashboard — PQ-PKI Secure LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background: #0c0c0f; color: #ededef; margin: 0; padding: 0; }
-        .nav { padding: 20px; background: #16161a; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; }
-        .nav a { color: #fff; text-decoration: none; margin-left: 20px; }
-        .container { max-width: 1000px; margin: 40px auto; padding: 20px; }
-        h1 { color: #e8530e; }
-        .card { background: #1e1e24; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
-        .btn { background: #e8530e; color: white; padding: 10px 15px; border-radius: 6px; text-decoration: none; border: none; cursor: pointer; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #0c0c0f; color: #e4e4e7; min-height: 100vh; }
+        .nav { background: rgba(22,22,26,0.95); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); }
+        .nav-brand { font-weight: 700; font-size: 1.1rem; color: #f97316; display: flex; align-items: center; gap: 8px; }
+        .nav-links { display: flex; gap: 6px; }
+        .nav-links a { color: #a1a1aa; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 0.875rem; font-weight: 500; transition: all 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: #fff; background: rgba(255,255,255,0.06); }
+        .nav-user { display: flex; align-items: center; gap: 12px; }
+        .nav-user .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f97316, #ea580c); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; color: #fff; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+        .welcome h1 { font-size: 1.75rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .welcome h1 span { background: linear-gradient(135deg, #f97316, #ea580c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .welcome p { color: #71717a; font-size: 0.95rem; margin-bottom: 32px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+        .stat-card { background: rgba(24,24,27,0.65); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 20px; }
+        .stat-card .label { font-size: 0.8rem; color: #71717a; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+        .stat-card .value { font-size: 1.75rem; font-weight: 700; color: #fff; }
+        .stat-card .value.accent { color: #f97316; }
+        .section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-heading h2 { font-size: 1.25rem; font-weight: 600; color: #fff; }
+        .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+        .course-card { background: rgba(24,24,27,0.65); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 24px; transition: all 0.3s; }
+        .course-card:hover { border-color: rgba(249,115,22,0.3); transform: translateY(-2px); }
+        .course-card h3 { font-size: 1.1rem; font-weight: 600; color: #fff; margin-bottom: 8px; }
+        .course-card p { color: #71717a; font-size: 0.875rem; margin-bottom: 16px; }
+        .course-card .meta { display: flex; gap: 16px; font-size: 0.8rem; color: #52525b; margin-bottom: 12px; }
+        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+        .badge-draft { background: rgba(234,179,8,0.15); color: #eab308; }
+        .badge-published { background: rgba(34,197,94,0.15); color: #22c55e; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 8px; font-size: 0.875rem; font-weight: 500; cursor: pointer; border: none; text-decoration: none; transition: all 0.2s; }
+        .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; }
+        .btn-primary:hover { filter: brightness(1.1); }
+        .btn-outline { background: transparent; color: #f97316; border: 1px solid rgba(249,115,22,0.3); }
+        .btn-outline:hover { background: rgba(249,115,22,0.1); }
+        .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 200; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: #18181b; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 32px; width: 90%; max-width: 500px; }
+        .modal h3 { color: #fff; margin-bottom: 20px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 0.85rem; color: #a1a1aa; margin-bottom: 6px; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; font-size: 0.9rem; font-family: inherit; }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+        .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+        .empty-state { text-align: center; padding: 48px; color: #52525b; }
+        .empty-state p { margin-bottom: 16px; }
     </style>
 </head>
 <body>
-    <div class="nav">
-        <div><strong>Instructor Dashboard</strong></div>
-        <div>
-            <span>{{ user.name }}</span>
-            <a href="/">Home</a>
-            <a href="#" onclick="logout()">Logout</a>
+    <nav class="nav">
+        <div class="nav-brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            PQ-PKI Secure LMS
         </div>
-    </div>
+        <div class="nav-links">
+            <a href="/lms" class="active">Dashboard</a>
+            <a href="/lms/assignments">Assignments</a>
+            <a href="/security/pq-performance">PQ Security</a>
+        </div>
+        <div class="nav-user">
+            <span style="color:#a1a1aa; font-size:0.85rem;">{{ user.name }}</span>
+            <div class="avatar">{{ user.name[0] if user.name else 'I' }}</div>
+            <a href="#" onclick="logout()" class="btn btn-outline btn-sm">Logout</a>
+        </div>
+    </nav>
+
     <div class="container">
-        <h1>My Courses</h1>
-        <a href="/lms/course/new" class="btn" style="float: right;">+ Create Course</a>
-        
+        <div class="welcome">
+            <h1>Instructor <span>Dashboard</span></h1>
+            <p>Manage your courses, create content, and monitor student progress</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">My Courses</div>
+                <div class="value accent">{{ courses|length }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Total Students</div>
+                <div class="value">{{ courses|sum(attribute='student_count') if courses else 0 }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Role</div>
+                <div class="value" style="font-size:1rem;"><span class="badge badge-published">INSTRUCTOR</span></div>
+            </div>
+        </div>
+
+        <div class="section-heading">
+            <h2>My Courses</h2>
+            <button onclick="showCreateModal()" class="btn btn-primary btn-sm">+ Create Course</button>
+        </div>
+
         {% if courses %}
+        <div class="courses-grid">
             {% for course in courses %}
-            <div class="card">
-                <h2>{{ course.title }}</h2>
-                <p>{{ course.description }}</p>
-                <a href="/lms/course/{{ course.id }}/manage" class="btn">Manage Content</a>
+            <div class="course-card">
+                <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:8px;">
+                    <h3>{{ course.title }}</h3>
+                    <span class="badge {{ 'badge-published' if course.status == 'PUBLISHED' else 'badge-draft' }}">{{ course.status }}</span>
+                </div>
+                <p>{{ course.description[:100] if course.description else 'No description' }}{{ '...' if course.description and course.description|length > 100 else '' }}</p>
+                <div class="meta">
+                    <span>👥 {{ course.student_count }} students</span>
+                    <span>📚 {{ course.modules|length if course.modules else 0 }} modules</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <a href="/lms/course/{{ course.id }}/manage" class="btn btn-primary btn-sm">Manage Content</a>
+                    {% if course.status == 'DRAFT' %}
+                    <button onclick="publishCourse('{{ course.id }}')" class="btn btn-outline btn-sm">Publish</button>
+                    {% endif %}
+                </div>
             </div>
             {% endfor %}
+        </div>
         {% else %}
+        <div class="empty-state">
             <p>You haven't created any courses yet.</p>
+            <button onclick="showCreateModal()" class="btn btn-primary">Create Your First Course</button>
+        </div>
         {% endif %}
     </div>
 
+    <!-- Create Course Modal -->
+    <div class="modal-overlay" id="createModal">
+        <div class="modal">
+            <h3>Create New Course</h3>
+            <div class="form-group">
+                <label>Course Title</label>
+                <input type="text" id="courseTitle" placeholder="e.g. Cybersecurity Fundamentals">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="courseDesc" placeholder="Brief description of the course"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <input type="text" id="courseCat" placeholder="e.g. Cyber Security, Computer Science">
+            </div>
+            <div class="form-group">
+                <label>Level</label>
+                <select id="courseLevel">
+                    <option>Beginner</option>
+                    <option>Intermediate</option>
+                    <option>Advanced</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button onclick="closeModal()" class="btn btn-outline btn-sm">Cancel</button>
+                <button onclick="createCourse()" class="btn btn-primary btn-sm">Create Course</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        async function logout() {
-            await fetch('/api/auth/logout', { method: 'POST' });
-            window.location.href = '/login';
+        async function logout() { await fetch('/api/auth/logout',{method:'POST'}); window.location.href='/login'; }
+        function showCreateModal() { document.getElementById('createModal').classList.add('active'); }
+        function closeModal() { document.getElementById('createModal').classList.remove('active'); }
+        async function createCourse() {
+            const resp = await fetch('/lms/course/new', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({
+                    title: document.getElementById('courseTitle').value,
+                    description: document.getElementById('courseDesc').value,
+                    category: document.getElementById('courseCat').value,
+                    level: document.getElementById('courseLevel').value,
+                })
+            });
+            const data = await resp.json();
+            if (data.course_id) { window.location.href = '/lms/course/' + data.course_id + '/manage'; }
+            else { alert(data.error || 'Failed'); }
+        }
+        async function publishCourse(id) {
+            if (!confirm('Publish this course? Students will be able to enroll.')) return;
+            await fetch(`/api/courses/${id}/publish`, {method:'POST'});
+            window.location.reload();
         }
     </script>
 </body>

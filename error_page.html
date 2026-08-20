@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create PQ Identity — PQ-PKI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #0c0c0f; --surface: #16161a; --surface-light: #1e1e24;
+            --border: rgba(255,255,255,0.06); --accent: #e8530e; --accent-hover: #ff6b2b;
+            --accent-glow: rgba(232,83,14,0.3); --green: #22c55e; --red: #ef4444;
+            --text: #ededef; --text-dim: #7f7f8c; --radius: 12px;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font); background: var(--bg); color: var(--text);
+            line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+            min-height: 100vh; display: flex; flex-direction: column;
+        }
+        body::before {
+            content: ''; position: fixed; top: -30%; right: -10%;
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(232,83,14,0.08) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -30%; left: -10%;
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+        }
+
+        .nav { position: fixed; top: 0; width: 100%; height: 72px;
+            background: rgba(12,12,15,0.85); backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border); z-index: 100;
+            display: flex; align-items: center; }
+        .nav-inner { max-width: 1200px; width: 100%; margin: 0 auto; padding: 0 32px;
+            display: flex; justify-content: space-between; align-items: center; }
+        .nav-brand { display: flex; align-items: center; gap: 10px;
+            font-weight: 800; font-size: 1.15rem; color: #fff; text-decoration: none; }
+        .nav-brand i { width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--accent), #ff7a3d);
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-style: normal; font-size: 0.85rem; color: #fff; font-weight: 900; }
+        .nav-links { display: flex; gap: 24px; align-items: center; }
+        .nav-links a { color: var(--text-dim); font-size: 0.9rem; font-weight: 500;
+            text-decoration: none; transition: color 0.2s; }
+        .nav-links a:hover { color: #fff; }
+
+        .auth-page {
+            flex: 1; display: flex; align-items: center; justify-content: center;
+            padding: 120px 24px 60px; position: relative; z-index: 1;
+        }
+        .auth-card {
+            width: 100%; max-width: 520px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; padding: 48px 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .auth-header { text-align: center; margin-bottom: 36px; }
+        .auth-header h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em;
+            color: #fff; margin-bottom: 8px; }
+        .auth-header p { color: var(--text-dim); font-size: 0.95rem; }
+
+        .flash { padding: 14px 18px; border-radius: 10px; font-size: 0.9rem;
+            font-weight: 500; margin-bottom: 24px; }
+        .flash-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+            color: #fca5a5; }
+        .flash-success { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3);
+            color: #86efac; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-size: 0.85rem; font-weight: 600;
+            color: var(--text-dim); margin-bottom: 8px; letter-spacing: 0.02em; }
+        .form-input, .form-select {
+            width: 100%; padding: 14px 16px;
+            background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px; color: #fff; font-family: var(--font);
+            font-size: 0.95rem; transition: all 0.2s;
+        }
+        .form-input:focus, .form-select:focus { outline: none; border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(232,83,14,0.12); }
+        .form-input::placeholder { color: #555; }
+        .form-select option { background: var(--surface); color: #fff; }
+
+        .role-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            margin-bottom: 20px; }
+        .role-option { padding: 12px 8px; border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px; text-align: center; cursor: pointer;
+            transition: all 0.2s; background: rgba(0,0,0,0.15); }
+        .role-option:hover { border-color: rgba(255,255,255,0.2); }
+        .role-option.active { border-color: var(--accent);
+            background: rgba(232,83,14,0.08); }
+        .role-option input { display: none; }
+        .role-name { font-size: 0.85rem; font-weight: 600; color: #fff;
+            display: block; margin-top: 4px; }
+        .role-icon { font-size: 1.5rem; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center;
+            width: 100%; padding: 14px 24px; font-weight: 600; font-size: 0.95rem;
+            border-radius: 10px; cursor: pointer; transition: all 0.25s;
+            text-decoration: none; border: none; font-family: var(--font); }
+        .btn-accent { background: linear-gradient(135deg, var(--accent), #d4480b);
+            color: #fff; box-shadow: 0 4px 20px var(--accent-glow); }
+        .btn-accent:hover { transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow); filter: brightness(1.1); }
+        .btn-green { background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #fff; box-shadow: 0 4px 20px rgba(34,197,94,0.25); }
+        .btn-green:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn-ghost { background: rgba(255,255,255,0.04); color: var(--text);
+            border: 1px solid var(--border); margin-top: 12px; }
+        .btn-ghost:hover { background: rgba(255,255,255,0.08); }
+
+        .link-text { display: block; text-align: center; margin-top: 24px;
+            color: var(--text-dim); font-size: 0.85rem; }
+        .link-text a { color: var(--accent); text-decoration: none; font-weight: 600; }
+        .link-text a:hover { text-decoration: underline; }
+
+        .warning-box { background: rgba(234,179,8,0.08); border: 1px solid rgba(234,179,8,0.2);
+            border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+        .warning-box p { font-size: 0.85rem; color: #fde68a; line-height: 1.6; }
+        .warning-box strong { color: #fbbf24; }
+
+        .info-box { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+        .info-box p { font-size: 0.85rem; color: #93c5fd; line-height: 1.6; }
+        .info-box strong { color: #60a5fa; }
+
+        .key-display { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px; padding: 12px; margin: 8px 0; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem; color: var(--text-dim); word-break: break-all; max-height: 80px;
+            overflow-y: auto; }
+
+        .cred-section { margin-bottom: 16px; }
+        .cred-label { font-size: 0.8rem; font-weight: 600; color: var(--text-dim);
+            text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+
+        @media (max-width: 540px) { .auth-card { padding: 32px 24px; }
+            .role-selector { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="/" class="nav-brand"><i>PQ</i> PQ-PKI</a>
+            <div class="nav-links">
+                <a href="/">Platform</a>
+                <a href="/login">Sign In</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="auth-page">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Create PQ Identity</h1>
+                <p>Generate your quantum-safe digital credentials with ML-DSA (Dilithium3).</p>
+            </div>
+
+            
+            <div class="flash flash-error">(sqlite3.OperationalError) table users has no column named public_key_b64
+[SQL: INSERT INTO users (user_id, name, email, national_id, role, serial_number, public_key_b64, cert_json, registered_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)]
+[parameters: (&#39;29a1036f46934341badfb059287e69d7&#39;, &#39;Audit Test User&#39;, &#39;audit7513@pqpki.test&#39;, &#39;AUDIT7513&#39;, &#39;STUDENT&#39;, &#39;815d8db1ac2a4d238f9fdee213ef2acd&#39;, &#39;SWtCBTUgEVyQBGz/RSO4BDYjG1j9KzEZ5WuGUI50bDoVNyM+LI04yCru+nrTBydOepbvbEYzb+yLGZtrz3Y24FnQgl4Xy/o6csZh2ln9FpgnZhOCqDQT0RnaFyM6/UkIPJC/UIBmmzi/SghqXeXh0 ... (2306 characters truncated) ... iZ9awVPhj4ZLr1SDjwYOkBhSPNQhVah9a9RBDvbV4XOAbIaDbx46Q+BmPOm2jRYTfU+yAW2vqQVqbt71cbaFcU6la75RpVpFYZQv5JqUQfWMdHulb0DZP0OsoW0EkQ7z4YQw6SUoK2bdp/T2Ub/o=&#39;, &#39;{&#34;serial_number&#34;: &#34;815d8db1ac2a4d238f9fdee213ef2acd&#34;, &#34;version&#34;: 1, &#34;subject&#34;: &#34;CN=Audit Test User,Email=audit7513@pqpki.test,NationalID=AUDIT7513,Ro ... (7123 characters truncated) ... AFDRIcIik=&#34;, &#34;issued_at&#34;: &#34;2026-08-20T03:36:19.089815+00:00&#34;, &#34;expires_at&#34;: &#34;2027-08-20T03:36:19.089815+00:00&#34;, &#34;status&#34;: &#34;VALID&#34;, &#34;cert_type&#34;: &#34;pq&#34;}&#39;, &#39;2026-08-20 03:36:19.123275&#39;)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)</div>
+            
+
+            
+
+            <form action="/register" method="POST">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="name" class="form-input" placeholder="e.g. Jane Doe" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" class="form-input" placeholder="jane@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">National ID / Passport No.</label>
+                    <input type="text" name="national_id" class="form-input" placeholder="A1234567" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <div class="role-selector">
+                        <label class="role-option active" onclick="selectRole(this, 'STUDENT')">
+                            <input type="radio" name="role" value="STUDENT" checked>
+                            <span class="role-icon">🎓</span>
+                            <span class="role-name">Student</span>
+                        </label>
+                        <label class="role-option" onclick="selectRole(this, 'INSTRUCTOR')">
+                            <input type="radio" name="role" value="INSTRUCTOR">
+                            <span class="role-icon">👨‍🏫</span>
+                            <span class="role-name">Instructor</span>
+                        </label>
+                        <label class="role-option" onclick="selectRole(this, 'ADMIN')">
+                            <input type="radio" name="role" value="ADMIN">
+                            <span class="role-icon">🛡️</span>
+                            <span class="role-name">Admin</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <p><strong>🔑 What happens next:</strong> A ML-DSA (Dilithium3) keypair will be generated.
+                    Your public key is sent to the CA for certificate issuance. Your private key is returned
+                    to you for download — it is never stored on our servers.</p>
+                </div>
+
+                <button type="submit" class="btn btn-accent" style="margin-top: 8px;">
+                    Generate PQ Identity
+                </button>
+            </form>
+
+            <script>
+                function selectRole(el, role) {
+                    document.querySelectorAll('.role-option').forEach(o => o.classList.remove('active'));
+                    el.classList.add('active');
+                    el.querySelector('input').checked = true;
+                }
+            </script>
+
+            
+
+            <div class="link-text">
+                Already have credentials? <a href="/login">PQ Sign In</a>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

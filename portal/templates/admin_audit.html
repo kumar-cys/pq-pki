@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Logs — PQ-PKI Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',sans-serif;background:#0c0c0f;color:#e4e4e7;min-height:100vh}
+        .nav{background:rgba(22,22,26,0.95);border-bottom:1px solid rgba(255,255,255,0.08);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+        .nav-brand{font-weight:700;font-size:1.1rem;color:#f97316}
+        .nav-links{display:flex;gap:6px}.nav-links a{color:#a1a1aa;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:0.875rem;font-weight:500}.nav-links a:hover,.nav-links a.active{color:#fff;background:rgba(255,255,255,0.06)}
+        .container{max-width:1200px;margin:0 auto;padding:32px 24px}
+        h1{font-size:1.75rem;font-weight:700;color:#fff;margin-bottom:24px}
+        table{width:100%;border-collapse:collapse;background:rgba(24,24,27,0.65);border-radius:12px;overflow:hidden}
+        th,td{padding:14px 16px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.85rem}
+        th{background:rgba(0,0,0,0.3);color:#71717a;font-weight:600;text-transform:uppercase;letter-spacing:0.05em}
+        td{color:#d4d4d8}
+        .mono{font-family:monospace;font-size:0.8rem;color:#a1a1aa}
+        .badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:0.7rem;font-weight:600}
+        .b-succ{background:rgba(34,197,94,0.15);color:#22c55e}.b-fail{background:rgba(239,68,68,0.15);color:#ef4444}
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">PQ-PKI Admin</div>
+        <div class="nav-links">
+            <a href="/admin/dashboard">Dashboard</a><a href="/admin/users">Users</a><a href="/admin/audit-logs" class="active">Audit Logs</a>
+        </div>
+    </nav>
+    <div class="container">
+        <h1>System Audit Logs</h1>
+        <table>
+            <thead><tr><th>Time</th><th>User ID</th><th>Event Type</th><th>Status</th><th>IP / Device</th><th>Details</th></tr></thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td style="white-space:nowrap">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    <td class="mono">{{ log.user_id[:8] if log.user_id else 'SYSTEM' }}</td>
+                    <td>{{ log.event_type }}</td>
+                    <td><span class="badge {{ 'b-succ' if log.status=='SUCCESS' else 'b-fail' }}">{{ log.status }}</span></td>
+                    <td class="mono">{{ log.ip_address }}</td>
+                    <td class="mono" style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ log.details }}">{{ log.details }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

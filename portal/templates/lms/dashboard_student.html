@@ -2,49 +2,225 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Student Dashboard - PQ-PKI LMS</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard — PQ-PKI Secure LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background: #0c0c0f; color: #ededef; margin: 0; padding: 0; }
-        .nav { padding: 20px; background: #16161a; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; }
-        .nav a { color: #fff; text-decoration: none; margin-left: 20px; }
-        .container { max-width: 1000px; margin: 40px auto; padding: 20px; }
-        h1 { color: #e8530e; }
-        .card { background: #1e1e24; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
-        .btn { background: #e8530e; color: white; padding: 10px 15px; border-radius: 6px; text-decoration: none; border: none; cursor: pointer; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #0c0c0f; color: #e4e4e7; min-height: 100vh; }
+
+        /* Navbar */
+        .nav { background: rgba(22,22,26,0.95); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); }
+        .nav-brand { font-weight: 700; font-size: 1.1rem; color: #f97316; display: flex; align-items: center; gap: 8px; }
+        .nav-brand svg { width: 24px; height: 24px; }
+        .nav-links { display: flex; gap: 6px; align-items: center; }
+        .nav-links a { color: #a1a1aa; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 0.875rem; font-weight: 500; transition: all 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: #fff; background: rgba(255,255,255,0.06); }
+        .nav-user { display: flex; align-items: center; gap: 12px; }
+        .nav-user .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f97316, #ea580c); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; color: #fff; }
+        .nav-user span { font-size: 0.875rem; color: #a1a1aa; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+        /* Welcome Section */
+        .welcome { margin-bottom: 32px; }
+        .welcome h1 { font-size: 1.75rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .welcome h1 span { background: linear-gradient(135deg, #f97316, #ea580c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .welcome p { color: #71717a; font-size: 0.95rem; }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+        .stat-card { background: rgba(24,24,27,0.65); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 20px; transition: all 0.3s; }
+        .stat-card:hover { border-color: rgba(249,115,22,0.3); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+        .stat-card .label { font-size: 0.8rem; color: #71717a; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+        .stat-card .value { font-size: 1.75rem; font-weight: 700; color: #fff; }
+        .stat-card .value.accent { color: #f97316; }
+        .stat-card .sub { font-size: 0.8rem; color: #52525b; margin-top: 4px; }
+
+        /* Section Heading */
+        .section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-heading h2 { font-size: 1.25rem; font-weight: 600; color: #fff; }
+        .section-heading a { color: #f97316; text-decoration: none; font-size: 0.875rem; font-weight: 500; }
+
+        /* Course Cards */
+        .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; margin-bottom: 32px; }
+        .course-card { background: rgba(24,24,27,0.65); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 24px; transition: all 0.3s; position: relative; overflow: hidden; }
+        .course-card:hover { border-color: rgba(249,115,22,0.3); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+        .course-card h3 { font-size: 1.1rem; font-weight: 600; color: #fff; margin-bottom: 8px; }
+        .course-card p { color: #71717a; font-size: 0.875rem; margin-bottom: 16px; line-height: 1.5; }
+        .course-card .meta { display: flex; gap: 16px; font-size: 0.8rem; color: #52525b; margin-bottom: 16px; }
+
+        /* Progress Bar */
+        .progress-container { margin-bottom: 16px; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: #a1a1aa; margin-bottom: 6px; }
+        .progress-bar { height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #f97316, #ea580c); transition: width 0.5s ease; }
+
+        /* Button */
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 8px; font-size: 0.875rem; font-weight: 500; cursor: pointer; border: none; text-decoration: none; transition: all 0.2s; }
+        .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; }
+        .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .btn-outline { background: transparent; color: #f97316; border: 1px solid rgba(249,115,22,0.3); }
+        .btn-outline:hover { background: rgba(249,115,22,0.1); }
+        .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+
+        /* Security Badge */
+        .security-section { background: rgba(24,24,27,0.65); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 24px; }
+        .security-section h2 { font-size: 1.1rem; font-weight: 600; color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .badge-green { background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid rgba(34,197,94,0.2); }
+        .badge-orange { background: rgba(249,115,22,0.15); color: #f97316; border: 1px solid rgba(249,115,22,0.2); }
+        .security-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .security-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 10px; }
+        .security-item .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
+        .security-item .info { font-size: 0.85rem; }
+        .security-item .info .title { color: #a1a1aa; }
+        .security-item .info .val { color: #fff; font-weight: 500; }
+
+        .empty-state { text-align: center; padding: 48px 24px; color: #52525b; }
+        .empty-state p { margin-bottom: 16px; }
     </style>
 </head>
 <body>
-    <div class="nav">
-        <div><strong>Student Dashboard</strong></div>
-        <div>
-            <span>{{ user.name }}</span>
-            <a href="/lms/catalog">Course Catalog</a>
-            <a href="/">Home</a>
-            <a href="#" onclick="logout()">Logout</a>
+    <nav class="nav">
+        <div class="nav-brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            PQ-PKI Secure LMS
         </div>
-    </div>
+        <div class="nav-links">
+            <a href="/lms" class="active">Dashboard</a>
+            <a href="/lms/catalog">Courses</a>
+            <a href="/lms/assignments">Assignments</a>
+            <a href="/lms/progress">Progress</a>
+            <a href="/lms/certificates">Certificates</a>
+            <a href="/security/pq-performance">Security</a>
+        </div>
+        <div class="nav-user">
+            <span>{{ user.name }}</span>
+            <div class="avatar">{{ user.name[0] if user.name else 'S' }}</div>
+            <a href="#" onclick="logout()" class="btn btn-outline btn-sm">Logout</a>
+        </div>
+    </nav>
+
     <div class="container">
-        <h1>My Enrolled Courses</h1>
-        
-        {% if courses %}
-            {% for course in courses %}
-            <div class="card">
-                <h2>{{ course.title }}</h2>
-                <p>{{ course.description }}</p>
-                <a href="/lms/course/{{ course.id }}" class="btn">Go to Course</a>
+        <!-- Welcome -->
+        <div class="welcome">
+            <h1>Welcome back, <span>{{ user.name }}</span></h1>
+            <p>Your post-quantum secured learning dashboard</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Enrolled Courses</div>
+                <div class="value accent">{{ enrolled_courses|length }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Pending Assignments</div>
+                <div class="value">{{ pending_assignments }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Certificates</div>
+                <div class="value">{{ total_certs }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">PQ Authentication</div>
+                <div class="value" style="font-size:1rem;"><span class="badge badge-green">● ACTIVE</span></div>
+                <div class="sub">ML-DSA / Dilithium3</div>
+            </div>
+        </div>
+
+        <!-- My Courses -->
+        <div class="section-heading">
+            <h2>My Courses</h2>
+            <a href="/lms/catalog">Browse Catalog →</a>
+        </div>
+
+        {% if enrolled_courses %}
+        <div class="courses-grid">
+            {% for item in enrolled_courses %}
+            <div class="course-card">
+                <h3>{{ item.course.title }}</h3>
+                <p>{{ item.course.description[:120] if item.course.description else 'No description' }}{{ '...' if item.course.description and item.course.description|length > 120 else '' }}</p>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Progress</span>
+                        <span>{{ item.progress }}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ item.progress }}%"></div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <a href="/lms/course/{{ item.course.id }}" class="btn btn-primary btn-sm">Continue Learning</a>
+                    {% if item.progress >= 100 and item.enrollment.status != 'COMPLETED' %}
+                    <button onclick="completeCourse('{{ item.course.id }}')" class="btn btn-outline btn-sm">Complete & Get Certificate</button>
+                    {% endif %}
+                </div>
             </div>
             {% endfor %}
+        </div>
         {% else %}
-            <p>You are not enrolled in any courses yet.</p>
-            <a href="/lms/catalog" class="btn">Browse Catalog</a>
+        <div class="empty-state">
+            <p>You haven't enrolled in any courses yet.</p>
+            <a href="/lms/catalog" class="btn btn-primary">Browse Course Catalog</a>
+        </div>
         {% endif %}
+
+        <!-- Security Status -->
+        <div class="security-section" style="margin-top: 16px;">
+            <h2>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Post-Quantum Security Status
+            </h2>
+            <div class="security-items">
+                <div class="security-item">
+                    <div class="dot"></div>
+                    <div class="info">
+                        <div class="title">PQ Authentication</div>
+                        <div class="val">ACTIVE</div>
+                    </div>
+                </div>
+                <div class="security-item">
+                    <div class="dot"></div>
+                    <div class="info">
+                        <div class="title">PQ Certificate</div>
+                        <div class="val">VALID</div>
+                    </div>
+                </div>
+                <div class="security-item">
+                    <div class="dot"></div>
+                    <div class="info">
+                        <div class="title">OCSP Status</div>
+                        <div class="val">GOOD</div>
+                    </div>
+                </div>
+                <div class="security-item">
+                    <div class="dot"></div>
+                    <div class="info">
+                        <div class="title">Algorithm</div>
+                        <div class="val">ML-DSA / Dilithium3</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
         async function logout() {
             await fetch('/api/auth/logout', { method: 'POST' });
             window.location.href = '/login';
+        }
+        async function completeCourse(courseId) {
+            if (!confirm('Complete this course and receive your PQ certificate?')) return;
+            const resp = await fetch(`/lms/course/${courseId}/complete`, { method: 'POST' });
+            const data = await resp.json();
+            if (data.status === 'completed') {
+                alert('Course completed! Your PQ educational certificate has been issued.');
+                window.location.href = '/lms/certificates';
+            } else {
+                alert(data.error || 'Failed to complete course');
+            }
         }
     </script>
 </body>

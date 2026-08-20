@@ -1,80 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Course View - PQ-PKI LMS</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ course.title }} — PQ-PKI Secure LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background: #0c0c0f; color: #ededef; margin: 0; padding: 0; }
-        .nav { padding: 20px; background: #16161a; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; }
-        .nav a { color: #fff; text-decoration: none; margin-left: 20px; }
-        .container { max-width: 1000px; margin: 40px auto; padding: 20px; }
-        h1 { color: #e8530e; }
-        .card { background: #1e1e24; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
-        .btn { background: #22c55e; color: white; padding: 10px 15px; border-radius: 6px; text-decoration: none; border: none; cursor: pointer; }
-        .btn:disabled { background: #555; cursor: not-allowed; }
-        #cert-result { margin-top: 20px; background: #111; padding: 15px; border-radius: 8px; border: 1px solid #333; display: none; }
-        pre { white-space: pre-wrap; word-wrap: break-word; color: #a5b4fc; }
+        *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',sans-serif;background:#0c0c0f;color:#e4e4e7;min-height:100vh}
+        .nav{background:rgba(22,22,26,0.95);border-bottom:1px solid rgba(255,255,255,0.08);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+        .nav-brand{font-weight:700;font-size:1.1rem;color:#f97316}
+        .nav-links{display:flex;gap:6px}.nav-links a{color:#a1a1aa;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:0.875rem;font-weight:500;transition:all 0.2s}.nav-links a:hover{color:#fff;background:rgba(255,255,255,0.06)}
+        .container{max-width:1000px;margin:0 auto;padding:32px 24px}
+        .breadcrumb{font-size:0.85rem;color:#71717a;margin-bottom:16px}.breadcrumb a{color:#f97316;text-decoration:none}
+        .course-header{margin-bottom:32px}.course-header h1{font-size:1.5rem;font-weight:700;color:#fff;margin-bottom:8px}
+        .course-header .meta{display:flex;gap:16px;font-size:0.85rem;color:#71717a;margin-bottom:16px}
+        .progress-bar-lg{height:10px;background:rgba(255,255,255,0.06);border-radius:5px;overflow:hidden;margin-bottom:24px}
+        .progress-bar-lg .fill{height:100%;background:linear-gradient(90deg,#f97316,#ea580c);border-radius:5px;transition:width 0.5s}
+        .module-section{margin-bottom:24px}
+        .module-header{background:rgba(24,24,27,0.65);border:1px solid rgba(255,255,255,0.06);border-radius:12px 12px 0 0;padding:16px 20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+        .module-header h3{font-size:1rem;font-weight:600;color:#fff}
+        .module-header .toggle{color:#71717a;font-size:1.2rem}
+        .module-content{background:rgba(20,20,23,0.8);border:1px solid rgba(255,255,255,0.04);border-top:none;border-radius:0 0 12px 12px;padding:0}
+        .module-content.collapsed{display:none}
+        .lesson-item,.quiz-item,.assignment-item{padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;justify-content:space-between;align-items:center;transition:background 0.2s}
+        .lesson-item:hover,.quiz-item:hover,.assignment-item:hover{background:rgba(255,255,255,0.02)}
+        .lesson-item:last-child,.quiz-item:last-child,.assignment-item:last-child{border-bottom:none}
+        .item-info{display:flex;align-items:center;gap:10px}
+        .item-info .icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0}
+        .icon-lesson{background:rgba(99,102,241,0.15);color:#818cf8}
+        .icon-quiz{background:rgba(234,179,8,0.15);color:#eab308}
+        .icon-assignment{background:rgba(249,115,22,0.15);color:#f97316}
+        .icon-exam{background:rgba(239,68,68,0.15);color:#ef4444}
+        .item-info .name{font-size:0.9rem;color:#e4e4e7}
+        .item-info .name small{display:block;color:#52525b;font-size:0.75rem}
+        .item-status{font-size:0.8rem}
+        .check{color:#22c55e}.pending{color:#71717a}
+        .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:0.85rem;font-weight:500;cursor:pointer;border:none;text-decoration:none;transition:all 0.2s}
+        .btn-primary{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff}.btn-primary:hover{filter:brightness(1.1)}
+        .btn-outline{background:transparent;color:#f97316;border:1px solid rgba(249,115,22,0.3)}
+        .btn-sm{padding:6px 12px;font-size:0.8rem}
+        .exam-section{background:rgba(24,24,27,0.65);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:20px;margin-bottom:24px}
+        .exam-section h3{color:#fff;margin-bottom:12px}
+        .cert-banner{background:linear-gradient(135deg,rgba(249,115,22,0.15),rgba(234,88,12,0.1));border:1px solid rgba(249,115,22,0.2);border-radius:12px;padding:20px;margin-top:24px;text-align:center}
+        .cert-banner h3{color:#f97316;margin-bottom:8px}
+        .cert-banner p{color:#a1a1aa;font-size:0.9rem;margin-bottom:12px}
     </style>
 </head>
 <body>
-    <div class="nav">
-        <div><strong>PQ-PKI Course</strong></div>
-        <div>
-            <span>{{ user.name }}</span>
-            <a href="/lms">Dashboard</a>
+    <nav class="nav">
+        <div class="nav-brand">PQ-PKI Secure LMS</div>
+        <div class="nav-links">
+            <a href="/lms">Dashboard</a><a href="/lms/catalog">Courses</a><a href="/lms/progress">Progress</a><a href="/lms/certificates">Certificates</a>
         </div>
-    </div>
+        <div style="display:flex;align-items:center;gap:12px">
+            <span style="color:#a1a1aa;font-size:0.85rem">{{ user.name }}</span>
+            <a href="#" onclick="fetch('/api/auth/logout',{method:'POST'}).then(()=>location.href='/login')" class="btn btn-outline btn-sm">Logout</a>
+        </div>
+    </nav>
     <div class="container">
-        <h1>{{ course.title }}</h1>
-        <div class="card">
-            <p>{{ course.description }}</p>
-            <hr style="border-color: #333; margin: 20px 0;">
-            <h3>Modules</h3>
-            <p>1. Introduction</p>
-            <p>2. Key Concepts</p>
-            <p>3. Advanced Topics</p>
-            
-            <hr style="border-color: #333; margin: 20px 0;">
-            {% if enrollment.status == 'COMPLETED' %}
-                <button class="btn" disabled>Course Completed</button>
-                <p style="color: #22c55e; margin-top: 10px;">You have already graduated and received your PQ Certificate.</p>
-            {% else %}
-                <button id="completeBtn" class="btn" onclick="completeCourse()">Complete Course & Claim PQ Certificate</button>
-            {% endif %}
+        <div class="breadcrumb"><a href="/lms">Dashboard</a> / <a href="/lms/catalog">Courses</a> / {{ course.title }}</div>
+        <div class="course-header">
+            <h1>{{ course.title }}</h1>
+            <div class="meta">
+                <span>👤 {{ instructor_name }}</span>
+                <span>📊 {{ progress }}% complete</span>
+                {% if course.category %}<span>📂 {{ course.category }}</span>{% endif %}
+            </div>
+            <div class="progress-bar-lg"><div class="fill" style="width:{{ progress }}%"></div></div>
         </div>
-        
-        <div id="cert-result">
-            <h3 style="color: #e8530e;">Post-Quantum Educational Certificate Issued!</h3>
-            <p>Your ML-DSA signed certificate has been issued and logged to the Certificate Transparency Log.</p>
-            <pre id="cert-data"></pre>
-        </div>
-    </div>
 
+        {% for md in module_data %}
+        <div class="module-section">
+            <div class="module-header" onclick="this.nextElementSibling.classList.toggle('collapsed')">
+                <h3>📘 Module {{ loop.index }}: {{ md.module.title }}</h3>
+                <span class="toggle">▾</span>
+            </div>
+            <div class="module-content">
+                {% for lesson in md.lessons %}
+                <div class="lesson-item">
+                    <div class="item-info">
+                        <div class="icon icon-lesson">📄</div>
+                        <div class="name">{{ lesson.title }}<small>{{ lesson.duration or 0 }} min</small></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        {% if lesson.completed %}<span class="check">✓ Done</span>
+                        {% else %}<span class="pending">○</span>{% endif %}
+                        <a href="/lms/lesson/{{ lesson.id }}" class="btn btn-outline btn-sm">Open</a>
+                    </div>
+                </div>
+                {% endfor %}
+                {% for quiz in md.quizzes %}
+                <div class="quiz-item">
+                    <div class="item-info">
+                        <div class="icon icon-quiz">❓</div>
+                        <div class="name">Quiz: {{ quiz.title }}<small>{{ quiz.time_limit }} min</small></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        {% if quiz.attempted %}<span class="check">✓ Taken</span>
+                        {% else %}<span class="pending">○</span>{% endif %}
+                        <a href="/lms/quiz/{{ quiz.id }}" class="btn btn-outline btn-sm">{% if quiz.attempted %}Review{% else %}Take Quiz{% endif %}</a>
+                    </div>
+                </div>
+                {% endfor %}
+                {% for asn in md.assignments %}
+                <div class="assignment-item">
+                    <div class="item-info">
+                        <div class="icon icon-assignment">📝</div>
+                        <div class="name">Assignment: {{ asn.title }}<small>Max: {{ asn.max_score }} marks</small></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        {% if asn.submitted %}<span class="check">✓ {{ asn.score_display or 'Submitted' }}</span>
+                        {% else %}<span class="pending">○ Pending</span>{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        {% if exams %}
+        <div class="exam-section">
+            <h3>🎓 Final Exams</h3>
+            {% for exam in exams %}
+            <div class="lesson-item" style="border-radius:8px;margin-bottom:8px;background:rgba(0,0,0,0.2)">
+                <div class="item-info">
+                    <div class="icon icon-exam">📋</div>
+                    <div class="name">{{ exam.title }}<small>{{ exam.time_limit }} min · Pass: {{ exam.pass_percentage }}%</small></div>
+                </div>
+                <div>
+                    {% if exam.attempted %}<span class="check">✓ Completed</span>
+                    {% else %}<a href="/lms/exam/{{ exam.id }}" class="btn btn-primary btn-sm">Take Exam</a>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if progress >= 100 and not existing_cert %}
+        <div class="cert-banner">
+            <h3>🎉 Course Ready for Completion!</h3>
+            <p>You've completed all lessons. Complete the course to receive your PQ-signed digital certificate.</p>
+            <button onclick="completeCourse()" class="btn btn-primary">Complete Course & Get Certificate</button>
+        </div>
+        {% elif existing_cert %}
+        <div class="cert-banner">
+            <h3>🏆 Certificate Earned!</h3>
+            <p>You've earned a PQ-signed educational certificate for this course.</p>
+            <a href="/lms/certificate/{{ existing_cert.id }}" class="btn btn-primary">View Certificate</a>
+        </div>
+        {% endif %}
+    </div>
     <script>
-        async function completeCourse() {
-            const btn = document.getElementById('completeBtn');
-            btn.disabled = true;
-            btn.innerText = "Requesting PQ Certificate from CA...";
-            
-            try {
-                const resp = await fetch('/lms/course/{{ course.id }}/complete', { method: 'POST' });
-                const data = await resp.json();
-                
-                if (resp.ok) {
-                    document.getElementById('cert-result').style.display = 'block';
-                    document.getElementById('cert-data').innerText = JSON.stringify(data.certificate, null, 2);
-                    btn.innerText = "Course Completed";
-                } else {
-                    alert("Error: " + data.error);
-                    btn.disabled = false;
-                    btn.innerText = "Complete Course & Claim PQ Certificate";
-                }
-            } catch (err) {
-                alert("Network error");
-                btn.disabled = false;
-                btn.innerText = "Complete Course & Claim PQ Certificate";
-            }
+        async function completeCourse(){
+            if(!confirm('Complete this course and receive your PQ certificate?'))return;
+            const resp=await fetch('/lms/course/{{ course.id }}/complete',{method:'POST'});
+            const data=await resp.json();
+            if(data.status==='completed'){alert('Congratulations! PQ Certificate issued!');window.location.href='/lms/certificates'}
+            else{alert(data.error||'Failed')}
         }
     </script>
 </body>

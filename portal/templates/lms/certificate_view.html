@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate Details — PQ-PKI Secure LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',sans-serif;background:#0c0c0f;color:#e4e4e7;min-height:100vh}
+        .nav{background:rgba(22,22,26,0.95);border-bottom:1px solid rgba(255,255,255,0.08);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+        .nav-brand{font-weight:700;font-size:1.1rem;color:#f97316}
+        .container{max-width:800px;margin:0 auto;padding:32px 24px}
+        .cert-display{background:rgba(24,24,27,0.65);border:2px solid rgba(249,115,22,0.3);border-radius:20px;overflow:hidden;position:relative}
+        .cert-top{background:linear-gradient(135deg,rgba(249,115,22,0.2),rgba(234,88,12,0.1));padding:40px 32px;text-align:center;position:relative}
+        .cert-top::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#f97316,#ea580c)}
+        .cert-top .shield{font-size:3rem;margin-bottom:12px}
+        .cert-top h2{font-size:1.25rem;color:#fff;margin-bottom:4px}
+        .cert-top h1{font-size:1.6rem;font-weight:800;color:#f97316;margin-bottom:8px}
+        .cert-top .subtitle{color:#a1a1aa;font-size:0.9rem}
+        .cert-details{padding:32px}
+        .detail-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.9rem}
+        .detail-row:last-child{border-bottom:none}
+        .detail-row .label{color:#71717a}.detail-row .value{color:#e4e4e7;font-weight:500;text-align:right;max-width:60%;word-break:break-all}
+        .detail-row .value.mono{font-family:monospace;font-size:0.8rem}
+        .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600}
+        .badge-valid{background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.2)}
+        .badge-revoked{background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.2)}
+        .security-box{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.15);border-radius:12px;padding:20px;margin:24px 32px 32px;display:flex;align-items:center;gap:16px}
+        .security-box .icon{font-size:2rem}
+        .security-box .info h3{color:#22c55e;font-size:0.95rem;margin-bottom:4px}
+        .security-box .info p{color:#71717a;font-size:0.85rem}
+        .actions{display:flex;gap:12px;justify-content:center;padding:0 32px 32px}
+        .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:8px;font-size:0.875rem;font-weight:500;cursor:pointer;border:none;text-decoration:none;transition:all 0.2s}
+        .btn-primary{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff}.btn-outline{background:transparent;color:#f97316;border:1px solid rgba(249,115,22,0.3)}
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-brand">PQ-PKI Secure LMS</div>
+        <div style="display:flex;gap:12px">
+            <a href="/lms" style="color:#a1a1aa;text-decoration:none;font-size:0.85rem">Dashboard</a>
+            <a href="/lms/certificates" style="color:#a1a1aa;text-decoration:none;font-size:0.85rem">My Certificates</a>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="cert-display">
+            <div class="cert-top">
+                <div class="shield">🛡️</div>
+                <h2>Post-Quantum Secured Certificate</h2>
+                <h1>{{ cert.course_title }}</h1>
+                <div class="subtitle">Issued to <strong style="color:#fff">{{ cert.student_name }}</strong></div>
+            </div>
+            <div class="cert-details">
+                <div class="detail-row"><span class="label">Student</span><span class="value">{{ cert.student_name }}</span></div>
+                <div class="detail-row"><span class="label">Course</span><span class="value">{{ cert.course_title }}</span></div>
+                <div class="detail-row"><span class="label">Instructor</span><span class="value">{{ cert.instructor_name or 'N/A' }}</span></div>
+                <div class="detail-row"><span class="label">Serial Number</span><span class="value mono">{{ cert.cert_serial or 'N/A' }}</span></div>
+                <div class="detail-row"><span class="label">Algorithm</span><span class="value">{{ cert.algorithm }} (ML-DSA)</span></div>
+                <div class="detail-row"><span class="label">Security Profile</span><span class="value">{{ cert.security_profile }}</span></div>
+                <div class="detail-row"><span class="label">Issued Date</span><span class="value">{{ cert.issued_at.strftime('%B %d, %Y') if cert.issued_at else 'N/A' }}</span></div>
+                <div class="detail-row"><span class="label">Status</span><span class="value"><span class="badge {{ 'badge-valid' if cert.status == 'VALID' else 'badge-revoked' }}">{{ cert.status }}</span></span></div>
+            </div>
+            <div class="security-box">
+                <div class="icon">🔒</div>
+                <div class="info">
+                    <h3>Post-Quantum Security Verified</h3>
+                    <p>This certificate is signed using {{ cert.algorithm }} (CRYSTALS-Dilithium), a NIST-standardized lattice-based digital signature algorithm resistant to quantum computer attacks.</p>
+                </div>
+            </div>
+            <div class="actions">
+                <a href="/verify?cert_id={{ cert.cert_serial }}" class="btn btn-primary" target="_blank">🔍 Verify Certificate</a>
+                <a href="/lms/certificates" class="btn btn-outline">← Back to Certificates</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
