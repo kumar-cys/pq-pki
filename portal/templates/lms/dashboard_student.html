@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard - PQ-PKI LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0c0c0f; color: #ededef; margin: 0; padding: 0; }
+        .nav { padding: 20px; background: #16161a; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; }
+        .nav a { color: #fff; text-decoration: none; margin-left: 20px; }
+        .container { max-width: 1000px; margin: 40px auto; padding: 20px; }
+        h1 { color: #e8530e; }
+        .card { background: #1e1e24; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        .btn { background: #e8530e; color: white; padding: 10px 15px; border-radius: 6px; text-decoration: none; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <div><strong>Student Dashboard</strong></div>
+        <div>
+            <span>{{ user.name }}</span>
+            <a href="/lms/catalog">Course Catalog</a>
+            <a href="/">Home</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </div>
+    <div class="container">
+        <h1>My Enrolled Courses</h1>
+        
+        {% if courses %}
+            {% for course in courses %}
+            <div class="card">
+                <h2>{{ course.title }}</h2>
+                <p>{{ course.description }}</p>
+                <a href="/lms/course/{{ course.id }}" class="btn">Go to Course</a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>You are not enrolled in any courses yet.</p>
+            <a href="/lms/catalog" class="btn">Browse Catalog</a>
+        {% endif %}
+    </div>
+
+    <script>
+        async function logout() {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>

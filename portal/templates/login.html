@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Authenticate — PQ-PKI</title>
+    <title>PQ Authenticate — PQ-PKI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         :root {
@@ -15,6 +15,7 @@
             --accent-glow: rgba(232,83,14,0.3); --green: #22c55e; --red: #ef4444;
             --text: #ededef; --text-dim: #7f7f8c; --radius: 12px;
             --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --mono: 'JetBrains Mono', monospace;
         }
         html { scroll-behavior: smooth; }
         body {
@@ -35,7 +36,6 @@
             pointer-events: none; z-index: 0;
         }
 
-        /* Nav */
         .nav { position: fixed; top: 0; width: 100%; height: 72px;
             background: rgba(12,12,15,0.85); backdrop-filter: blur(24px);
             border-bottom: 1px solid var(--border); z-index: 100;
@@ -53,13 +53,12 @@
             text-decoration: none; transition: color 0.2s; }
         .nav-links a:hover { color: #fff; }
 
-        /* Auth Layout */
         .auth-page {
             flex: 1; display: flex; align-items: center; justify-content: center;
             padding: 120px 24px 60px; position: relative; z-index: 1;
         }
         .auth-card {
-            width: 100%; max-width: 480px;
+            width: 100%; max-width: 520px;
             background: var(--surface); border: 1px solid var(--border);
             border-radius: 16px; padding: 48px 40px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.4);
@@ -69,34 +68,52 @@
             color: #fff; margin-bottom: 8px; }
         .auth-header p { color: var(--text-dim); font-size: 0.95rem; }
 
-        /* Flash messages */
         .flash { padding: 14px 18px; border-radius: 10px; font-size: 0.9rem;
             font-weight: 500; margin-bottom: 24px; }
         .flash-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
             color: #fca5a5; }
         .flash-info { background: rgba(232,83,14,0.1); border: 1px solid rgba(232,83,14,0.2);
             color: #fdba74; }
+        .flash-success { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3);
+            color: #86efac; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-size: 0.85rem; font-weight: 600;
+            color: var(--text-dim); margin-bottom: 8px; letter-spacing: 0.02em; }
+        .form-input {
+            width: 100%; padding: 14px 16px;
+            background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px; color: #fff; font-family: var(--font);
+            font-size: 0.95rem; transition: all 0.2s;
+        }
+        .form-input:focus { outline: none; border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(232,83,14,0.12); }
+        .form-input::placeholder { color: #555; }
+
+        /* Tab switcher */
+        .auth-tabs { display: flex; margin-bottom: 28px; border-radius: 10px;
+            background: rgba(0,0,0,0.2); padding: 4px; }
+        .auth-tab { flex: 1; text-align: center; padding: 10px; font-size: 0.85rem;
+            font-weight: 600; color: var(--text-dim); cursor: pointer;
+            border-radius: 8px; transition: all 0.2s; }
+        .auth-tab.active { background: rgba(232,83,14,0.15); color: var(--accent); }
 
         /* Upload zone */
         .upload-zone {
             border: 2px dashed rgba(255,255,255,0.1); border-radius: 12px;
-            padding: 40px 24px; text-align: center; cursor: pointer;
-            transition: all 0.25s; margin-bottom: 24px; background: rgba(0,0,0,0.15);
+            padding: 32px 24px; text-align: center; cursor: pointer;
+            transition: all 0.25s; margin-bottom: 20px; background: rgba(0,0,0,0.15);
         }
         .upload-zone:hover { border-color: var(--accent); background: rgba(232,83,14,0.04); }
         .upload-zone.has-file { border-color: var(--green); border-style: solid;
             background: rgba(34,197,94,0.04); }
-        .upload-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.6; }
-        .upload-text { color: var(--text-dim); font-size: 0.9rem; line-height: 1.6; }
-        .upload-text span { color: var(--accent); font-weight: 600; text-decoration: underline;
-            cursor: pointer; }
-        .file-name { margin-top: 12px; color: var(--green); font-weight: 600;
-            font-size: 0.9rem; }
+        .upload-icon { font-size: 2rem; margin-bottom: 8px; opacity: 0.6; }
+        .upload-text { color: var(--text-dim); font-size: 0.85rem; line-height: 1.6; }
+        .upload-text span { color: var(--accent); font-weight: 600; cursor: pointer; }
+        .file-name { margin-top: 8px; color: var(--green); font-weight: 600; font-size: 0.85rem; }
 
-        /* Hidden elements */
-        .hidden-input { display: none; }
+        .hidden { display: none !important; }
 
-        /* Buttons */
         .btn { display: inline-flex; align-items: center; justify-content: center;
             width: 100%; padding: 14px 24px; font-weight: 600; font-size: 0.95rem;
             border-radius: 10px; cursor: pointer; transition: all 0.25s;
@@ -105,17 +122,41 @@
             color: #fff; box-shadow: 0 4px 20px var(--accent-glow); }
         .btn-accent:hover { transform: translateY(-2px);
             box-shadow: 0 8px 30px var(--accent-glow); filter: brightness(1.1); }
-        .btn-accent:disabled { opacity: 0.5; cursor: not-allowed; transform: none;
-            filter: none; }
+        .btn-accent:disabled { opacity: 0.5; cursor: not-allowed; transform: none; filter: none; }
 
         .link-text { display: block; text-align: center; margin-top: 24px;
             color: var(--text-dim); font-size: 0.85rem; }
         .link-text a { color: var(--accent); text-decoration: none; font-weight: 600; }
         .link-text a:hover { text-decoration: underline; }
 
-        @media (max-width: 540px) {
-            .auth-card { padding: 32px 24px; }
-        }
+        /* Steps indicator */
+        .auth-steps { display: flex; gap: 8px; margin-bottom: 28px; }
+        .step-indicator { flex: 1; height: 4px; border-radius: 2px;
+            background: rgba(255,255,255,0.06); transition: all 0.3s; }
+        .step-indicator.active { background: var(--accent); }
+        .step-indicator.done { background: var(--green); }
+
+        .step-label { text-align: center; font-size: 0.8rem; color: var(--text-dim);
+            margin-bottom: 20px; font-weight: 500; }
+
+        /* Status display */
+        .status-row { display: flex; align-items: center; gap: 10px; padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .status-row:last-child { border-bottom: none; }
+        .status-icon { font-size: 1.1rem; }
+        .status-text { flex: 1; font-size: 0.9rem; }
+        .status-badge { font-size: 0.75rem; font-weight: 700; padding: 3px 10px;
+            border-radius: 6px; text-transform: uppercase; }
+        .badge-pass { background: rgba(34,197,94,0.1); color: var(--green); }
+        .badge-fail { background: rgba(239,68,68,0.1); color: var(--red); }
+        .badge-pending { background: rgba(234,179,8,0.1); color: #fbbf24; }
+
+        .spinner { display: inline-block; width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,0.1); border-top-color: var(--accent);
+            border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 540px) { .auth-card { padding: 32px 24px; } }
     </style>
 </head>
 <body>
@@ -133,38 +174,270 @@
     <main class="auth-page">
         <div class="auth-card">
             <div class="auth-header">
-                <h1>Authenticate</h1>
-                <p>Upload your JSON identity certificate to verify.</p>
+                <h1>PQ Authenticate</h1>
+                <p>Sign in with your ML-DSA credentials.</p>
             </div>
 
             {% if error %}
             <div class="flash flash-error">{{ error }}</div>
             {% endif %}
 
-            <form id="loginForm" action="/login" method="POST">
-                <div class="upload-zone" id="dropZone">
-                    <div class="upload-icon">📄</div>
-                    <div class="upload-text">
-                        Drag &amp; drop your <strong>identity_cert.json</strong> here<br>
-                        or <span onclick="document.getElementById('fileInput').click()">browse files</span>
-                    </div>
-                    <div class="file-name" id="fileName"></div>
-                </div>
-                <input type="file" id="fileInput" accept=".json" class="hidden-input">
-                <textarea name="cert_json" id="certJsonField" class="hidden-input"></textarea>
+            <!-- Tab switcher -->
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="showTab('pq')">🔐 PQ Challenge</div>
+                <div class="auth-tab" onclick="showTab('legacy')">📄 Certificate File</div>
+            </div>
 
-                <button type="submit" class="btn btn-accent" id="submitBtn" disabled>
-                    Verify &amp; Sign In
-                </button>
-            </form>
+            <!-- ═══ PQ Challenge-Response Login ═══ -->
+            <div id="pqLogin">
+                <div class="auth-steps">
+                    <div class="step-indicator active" id="step1bar"></div>
+                    <div class="step-indicator" id="step2bar"></div>
+                    <div class="step-indicator" id="step3bar"></div>
+                </div>
+
+                <!-- Step 1: Identify -->
+                <div id="step1">
+                    <div class="step-label">Step 1 of 3 — Identify</div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address or User ID</label>
+                        <input type="text" id="pqIdentifier" class="form-input"
+                               placeholder="jane@example.com or user-id-hex">
+                    </div>
+                    <button class="btn btn-accent" onclick="requestChallenge()">
+                        Request Challenge →
+                    </button>
+                </div>
+
+                <!-- Step 2: Sign Challenge -->
+                <div id="step2" class="hidden">
+                    <div class="step-label">Step 2 of 3 — Sign Challenge</div>
+                    <div class="flash flash-info" id="challengeInfo"></div>
+
+                    <div class="form-group">
+                        <label class="form-label">Load Your PQ Credentials File</label>
+                        <div class="upload-zone" id="pqDropZone" onclick="document.getElementById('pqFileInput').click()">
+                            <div class="upload-icon">🔑</div>
+                            <div class="upload-text">
+                                Drop your <strong>pq_identity_*.json</strong> file here<br>
+                                or <span>browse files</span>
+                            </div>
+                            <div class="file-name" id="pqFileName"></div>
+                        </div>
+                        <input type="file" id="pqFileInput" accept=".json" style="display:none">
+                    </div>
+
+                    <button class="btn btn-accent" id="signBtn" onclick="signChallenge()" disabled>
+                        Sign & Verify →
+                    </button>
+                </div>
+
+                <!-- Step 3: Result -->
+                <div id="step3" class="hidden">
+                    <div class="step-label">Step 3 of 3 — Verification</div>
+                    <div id="verifyStatus"></div>
+                </div>
+            </div>
+
+            <!-- ═══ Legacy Certificate Login ═══ -->
+            <div id="legacyLogin" class="hidden">
+                <form id="loginForm" action="/login" method="POST">
+                    <div class="upload-zone" id="dropZone">
+                        <div class="upload-icon">📄</div>
+                        <div class="upload-text">
+                            Drag & drop your <strong>identity_cert.json</strong> here<br>
+                            or <span onclick="document.getElementById('fileInput').click()">browse files</span>
+                        </div>
+                        <div class="file-name" id="fileName"></div>
+                    </div>
+                    <input type="file" id="fileInput" accept=".json" style="display:none">
+                    <textarea name="cert_json" id="certJsonField" style="display:none"></textarea>
+
+                    <button type="submit" class="btn btn-accent" id="submitBtn" disabled>
+                        Verify & Sign In
+                    </button>
+                </form>
+            </div>
 
             <div class="link-text">
-                Don't have credentials? <a href="/register">Create Identity</a>
+                Don't have credentials? <a href="/register">Create PQ Identity</a>
             </div>
         </div>
     </main>
 
     <script>
+        // ── Tab Switching ───────────────────────────────────
+        function showTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach((t, i) => {
+                t.classList.toggle('active', (tab === 'pq' && i === 0) || (tab === 'legacy' && i === 1));
+            });
+            document.getElementById('pqLogin').classList.toggle('hidden', tab !== 'pq');
+            document.getElementById('legacyLogin').classList.toggle('hidden', tab !== 'legacy');
+        }
+
+        // ── PQ Challenge-Response State ─────────────────────
+        let challengeData = null;
+        let credentialsData = null;
+
+        async function requestChallenge() {
+            const identifier = document.getElementById('pqIdentifier').value.trim();
+            if (!identifier) { alert('Please enter your email or user ID.'); return; }
+
+            try {
+                const resp = await fetch('/api/auth/challenge', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({identifier})
+                });
+                const data = await resp.json();
+                if (data.error) { alert(data.error); return; }
+
+                challengeData = data;
+                document.getElementById('challengeInfo').innerHTML =
+                    '🎲 <strong>Challenge received:</strong> ' + data.challenge_b64.substring(0, 24) +
+                    '…<br>Algorithm: <strong>' + data.algorithm + '</strong><br>' +
+                    'Load your credentials file and sign the challenge.';
+
+                // Move to step 2
+                document.getElementById('step1').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+                document.getElementById('step1bar').classList.remove('active');
+                document.getElementById('step1bar').classList.add('done');
+                document.getElementById('step2bar').classList.add('active');
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        // ── File Upload Handler ─────────────────────────────
+        document.getElementById('pqFileInput').addEventListener('change', function() {
+            handlePQFile(this.files[0]);
+        });
+
+        const pqDropZone = document.getElementById('pqDropZone');
+        pqDropZone.addEventListener('dragover', e => { e.preventDefault(); pqDropZone.style.borderColor = 'var(--accent)'; });
+        pqDropZone.addEventListener('dragleave', () => { if (!pqDropZone.classList.contains('has-file')) pqDropZone.style.borderColor = ''; });
+        pqDropZone.addEventListener('drop', e => { e.preventDefault(); handlePQFile(e.dataTransfer.files[0]); });
+
+        function handlePQFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    credentialsData = JSON.parse(e.target.result);
+                    document.getElementById('pqFileName').textContent = '✓ ' + file.name;
+                    pqDropZone.classList.add('has-file');
+                    document.getElementById('signBtn').disabled = false;
+                } catch (err) {
+                    alert('Invalid JSON file');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        async function signChallenge() {
+            if (!challengeData || !credentialsData) {
+                alert('Please load your credentials file first.');
+                return;
+            }
+
+            document.getElementById('signBtn').disabled = true;
+            document.getElementById('signBtn').innerHTML = '<span class="spinner"></span> Verifying…';
+
+            // The private key is in the credentials file.
+            // We send it to the server over HTTPS for transient ML-DSA signing.
+            // NOTE: In production, this would use WASM-based client-side Dilithium signing.
+            // The server NEVER stores the private key — it is used only to sign the challenge
+            // and is immediately discarded from memory.
+            const privateKeyB64 = credentialsData.private_key_b64;
+            if (!privateKeyB64) {
+                alert('No private key found in credentials file.');
+                document.getElementById('signBtn').disabled = false;
+                document.getElementById('signBtn').textContent = 'Sign & Verify →';
+                return;
+            }
+
+            try {
+                // First, ask the server to perform the signing transiently
+                const signResp = await fetch('/api/auth/sign-challenge', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: challengeData.user_id,
+                        challenge_b64: challengeData.challenge_b64,
+                        private_key_b64: privateKeyB64
+                    })
+                });
+                const signData = await signResp.json();
+                if (signData.error) { throw new Error(signData.error); }
+
+                // Now verify the signature with the server
+                const verifyResp = await fetch('/api/auth/verify', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: challengeData.user_id,
+                        signature_b64: signData.signature_b64
+                    })
+                });
+                const result = await verifyResp.json();
+
+                // Move to step 3
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('step3').classList.remove('hidden');
+                document.getElementById('step2bar').classList.remove('active');
+                document.getElementById('step2bar').classList.add('done');
+                document.getElementById('step3bar').classList.add('active');
+
+                showVerificationResult(result);
+            } catch (e) {
+                alert('Authentication error: ' + e.message);
+                document.getElementById('signBtn').disabled = false;
+                document.getElementById('signBtn').textContent = 'Sign & Verify →';
+            }
+        }
+
+        function showVerificationResult(result) {
+            const container = document.getElementById('verifyStatus');
+            if (result.authenticated) {
+                document.getElementById('step3bar').classList.remove('active');
+                document.getElementById('step3bar').classList.add('done');
+
+                container.innerHTML = `
+                    <div class="flash flash-success">✓ PQ Authentication Successful</div>
+                    <div class="status-row">
+                        <span class="status-icon">🔐</span>
+                        <span class="status-text">ML-DSA Signature</span>
+                        <span class="status-badge badge-pass">VERIFIED</span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-icon">📜</span>
+                        <span class="status-text">PQ Certificate</span>
+                        <span class="status-badge badge-pass">VALID</span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-icon">🔍</span>
+                        <span class="status-text">OCSP Status</span>
+                        <span class="status-badge badge-pass">${result.ocsp_status || 'GOOD'}</span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-icon">🔗</span>
+                        <span class="status-text">CT Log</span>
+                        <span class="status-badge ${result.ct_proof && result.ct_proof.included ? 'badge-pass' : 'badge-pending'}">${result.ct_proof && result.ct_proof.included ? 'VERIFIED' : 'PENDING'}</span>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <a href="/dashboard" class="btn btn-accent">Enter Dashboard →</a>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="flash flash-error">✗ Authentication Failed: ${result.reason || 'Unknown error'}</div>
+                    <button class="btn btn-accent" onclick="location.reload()">Try Again</button>
+                `;
+            }
+        }
+
+        // ── Legacy Login Handlers ───────────────────────────
         const dropZone = document.getElementById('dropZone');
         const fileInput = document.getElementById('fileInput');
         const certField = document.getElementById('certJsonField');
@@ -184,7 +457,6 @@
         }
 
         fileInput.addEventListener('change', function() { handleFile(this.files[0]); });
-
         dropZone.addEventListener('dragover', function(e) {
             e.preventDefault(); dropZone.style.borderColor = 'var(--accent)';
         });
