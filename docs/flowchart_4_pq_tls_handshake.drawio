@@ -1,0 +1,143 @@
+<mxfile host="app.diagrams.net" agent="5.0" version="24.7.6">
+  <diagram name="PQ-TLS 1.3 Handshake" id="pq-tls">
+    <mxGraphModel dx="1100" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="1500" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Flowchart: PQ-TLS 1.3 Handshake Simulation" style="text;html=1;align=center;fontSize=18;fontStyle=1;fontColor=#1a1a2e;" vertex="1" parent="1">
+          <mxGeometry x="130" y="20" width="500" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Column labels -->
+        <mxCell id="client_label" value="CLIENT SIDE" style="text;html=1;align=center;fontSize=13;fontStyle=1;fontColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="110" y="65" width="150" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="server_label" value="SERVER SIDE" style="text;html=1;align=center;fontSize=13;fontStyle=1;fontColor=#e65100;" vertex="1" parent="1">
+          <mxGeometry x="490" y="65" width="150" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Divider -->
+        <mxCell id="divider" value="" style="endArrow=none;dashed=1;strokeColor=#999;strokeWidth=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="90" as="sourcePoint" />
+            <mxPoint x="380" y="1420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- START -->
+        <mxCell id="start" value="START" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="305" y="100" width="130" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Step 1: ClientHello -->
+        <mxCell id="s1" value="Step 1: ClientHello&#xa;Advertise supported&#xa;PQ cipher suites&#xa;• Kyber768 + Dilithium3&#xa;• Kyber512 + Dilithium2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="70" y="190" width="210" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Step 2: ServerHello -->
+        <mxCell id="s2" value="Step 2: ServerHello&#xa;Select cipher suite:&#xa;Kyber768 + Dilithium3&#xa;Generate Kyber768 keypair&#xa;Send KEM public key" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe0b2;strokeColor=#e65100;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="470" y="190" width="210" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Step 3: Server Certificate -->
+        <mxCell id="s3" value="Step 3: Server Certificate&#xa;Generate Dilithium3 keypair&#xa;Sign certificate payload&#xa;with Dilithium3 private key&#xa;Send signed PQ certificate" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe0b2;strokeColor=#e65100;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="470" y="325" width="210" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Step 4: KEM Encapsulation -->
+        <mxCell id="s4" value="Step 4: KEM Encapsulation&#xa;Client uses Server's&#xa;Kyber768 public key to&#xa;encapsulate a shared secret&#xa;Send ciphertext to Server" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="70" y="460" width="210" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Step 5: KEM Decapsulation -->
+        <mxCell id="s5" value="Step 5: KEM Decapsulation&#xa;Server uses Kyber768&#xa;private key to recover&#xa;the shared secret&#xa;from ciphertext" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe0b2;strokeColor=#e65100;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="470" y="460" width="210" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Decision: Secrets Match -->
+        <mxCell id="d1" value="Shared&#xa;secrets&#xa;match?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="305" y="600" width="130" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- Step 6: Certificate Verify -->
+        <mxCell id="s6" value="Step 6: Certificate Verify&#xa;Client verifies Dilithium3&#xa;signature on the server's&#xa;PQ certificate" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="70" y="750" width="210" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Decision: Signature Valid -->
+        <mxCell id="d2" value="Signature&#xa;valid?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="305" y="880" width="130" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- Step 7: Handshake Complete -->
+        <mxCell id="s7" value="Step 7: Handshake Complete&#xa;Session key established&#xa;(derived from shared secret)&#xa;Cipher: AES-256-GCM&#xa;Secure channel ready!" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="1030" width="260" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- FAIL -->
+        <mxCell id="fail" value="Handshake&#xa;FAILED&#xa;Connection Aborted" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="770" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Output -->
+        <mxCell id="out" value="Secure PQ-TLS session&#xa;established between&#xa;Client and Server" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fixedSize=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="1175" width="260" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- END -->
+        <mxCell id="end" value="END" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="305" y="1290" width="130" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- EDGES -->
+        <mxCell id="e1" style="strokeColor=#333;strokeWidth=2;" edge="1" source="start" target="s1" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Client → Server arrow -->
+        <mxCell id="e2" style="strokeColor=#6c8ebf;strokeWidth=2;" edge="1" source="s1" target="s2" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2l" value="→ sends to server" style="edgeLabel;html=1;fontSize=9;fontColor=#6c8ebf;" connectable="0" vertex="1" parent="e2"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <mxCell id="e3" style="strokeColor=#e65100;strokeWidth=2;" edge="1" source="s2" target="s3" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Server sends cert to Client -->
+        <mxCell id="e4" style="strokeColor=#e65100;strokeWidth=2;" edge="1" source="s3" target="s4" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4l" value="← sends to client" style="edgeLabel;html=1;fontSize=9;fontColor=#e65100;" connectable="0" vertex="1" parent="e4"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <!-- Client sends ciphertext to Server -->
+        <mxCell id="e5" style="strokeColor=#6c8ebf;strokeWidth=2;" edge="1" source="s4" target="s5" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5l" value="→ ciphertext" style="edgeLabel;html=1;fontSize=9;fontColor=#6c8ebf;" connectable="0" vertex="1" parent="e5"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <mxCell id="e6" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s5" target="d1" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- D1 Yes -->
+        <mxCell id="e7" style="strokeColor=#82b366;strokeWidth=2;" edge="1" source="d1" target="s6" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7l" value="Yes ✓" style="edgeLabel;html=1;fontSize=11;fontStyle=1;fontColor=#82b366;" connectable="0" vertex="1" parent="e7"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <!-- D1 No -->
+        <mxCell id="e8" style="strokeColor=#b85450;strokeWidth=2;" edge="1" source="d1" target="fail" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8l" value="No ✗" style="edgeLabel;html=1;fontSize=11;fontStyle=1;fontColor=#b85450;" connectable="0" vertex="1" parent="e8"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <mxCell id="e9" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s6" target="d2" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- D2 Yes -->
+        <mxCell id="e10" style="strokeColor=#82b366;strokeWidth=2;" edge="1" source="d2" target="s7" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10l" value="Yes ✓" style="edgeLabel;html=1;fontSize=11;fontStyle=1;fontColor=#82b366;" connectable="0" vertex="1" parent="e10"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <!-- D2 No -->
+        <mxCell id="e11" style="strokeColor=#b85450;strokeWidth=2;" edge="1" source="d2" target="fail" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11l" value="No ✗" style="edgeLabel;html=1;fontSize=11;fontStyle=1;fontColor=#b85450;" connectable="0" vertex="1" parent="e11"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <mxCell id="e12" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s7" target="out" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" style="strokeColor=#333;strokeWidth=2;" edge="1" source="out" target="end" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Fail to End -->
+        <mxCell id="e14" style="strokeColor=#b85450;strokeWidth=2;" edge="1" source="fail" target="end" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="720" y="800" /><mxPoint x="720" y="1315" /></Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

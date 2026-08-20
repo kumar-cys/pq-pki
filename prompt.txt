@@ -1,0 +1,13 @@
+# First time only — make it executable
+chmod +x start.sh
+
+# Run it
+./start.sh
+
+
+
+# In PowerShell (run as Administrator first time only)
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+# Then just double-click OR run:
+.\start.ps1

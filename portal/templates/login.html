@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authenticate — PQ-PKI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #0c0c0f; --surface: #16161a; --surface-light: #1e1e24;
+            --border: rgba(255,255,255,0.06); --accent: #e8530e; --accent-hover: #ff6b2b;
+            --accent-glow: rgba(232,83,14,0.3); --green: #22c55e; --red: #ef4444;
+            --text: #ededef; --text-dim: #7f7f8c; --radius: 12px;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font); background: var(--bg); color: var(--text);
+            line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+            min-height: 100vh; display: flex; flex-direction: column;
+        }
+        body::before {
+            content: ''; position: fixed; top: -30%; right: -10%;
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(232,83,14,0.08) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -30%; left: -10%;
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* Nav */
+        .nav { position: fixed; top: 0; width: 100%; height: 72px;
+            background: rgba(12,12,15,0.85); backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border); z-index: 100;
+            display: flex; align-items: center; }
+        .nav-inner { max-width: 1200px; width: 100%; margin: 0 auto; padding: 0 32px;
+            display: flex; justify-content: space-between; align-items: center; }
+        .nav-brand { display: flex; align-items: center; gap: 10px;
+            font-weight: 800; font-size: 1.15rem; color: #fff; text-decoration: none; }
+        .nav-brand i { width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--accent), #ff7a3d);
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-style: normal; font-size: 0.85rem; color: #fff; font-weight: 900; }
+        .nav-links { display: flex; gap: 24px; align-items: center; }
+        .nav-links a { color: var(--text-dim); font-size: 0.9rem; font-weight: 500;
+            text-decoration: none; transition: color 0.2s; }
+        .nav-links a:hover { color: #fff; }
+
+        /* Auth Layout */
+        .auth-page {
+            flex: 1; display: flex; align-items: center; justify-content: center;
+            padding: 120px 24px 60px; position: relative; z-index: 1;
+        }
+        .auth-card {
+            width: 100%; max-width: 480px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; padding: 48px 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .auth-header { text-align: center; margin-bottom: 36px; }
+        .auth-header h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em;
+            color: #fff; margin-bottom: 8px; }
+        .auth-header p { color: var(--text-dim); font-size: 0.95rem; }
+
+        /* Flash messages */
+        .flash { padding: 14px 18px; border-radius: 10px; font-size: 0.9rem;
+            font-weight: 500; margin-bottom: 24px; }
+        .flash-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+            color: #fca5a5; }
+        .flash-info { background: rgba(232,83,14,0.1); border: 1px solid rgba(232,83,14,0.2);
+            color: #fdba74; }
+
+        /* Upload zone */
+        .upload-zone {
+            border: 2px dashed rgba(255,255,255,0.1); border-radius: 12px;
+            padding: 40px 24px; text-align: center; cursor: pointer;
+            transition: all 0.25s; margin-bottom: 24px; background: rgba(0,0,0,0.15);
+        }
+        .upload-zone:hover { border-color: var(--accent); background: rgba(232,83,14,0.04); }
+        .upload-zone.has-file { border-color: var(--green); border-style: solid;
+            background: rgba(34,197,94,0.04); }
+        .upload-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.6; }
+        .upload-text { color: var(--text-dim); font-size: 0.9rem; line-height: 1.6; }
+        .upload-text span { color: var(--accent); font-weight: 600; text-decoration: underline;
+            cursor: pointer; }
+        .file-name { margin-top: 12px; color: var(--green); font-weight: 600;
+            font-size: 0.9rem; }
+
+        /* Hidden elements */
+        .hidden-input { display: none; }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; justify-content: center;
+            width: 100%; padding: 14px 24px; font-weight: 600; font-size: 0.95rem;
+            border-radius: 10px; cursor: pointer; transition: all 0.25s;
+            text-decoration: none; border: none; font-family: var(--font); }
+        .btn-accent { background: linear-gradient(135deg, var(--accent), #d4480b);
+            color: #fff; box-shadow: 0 4px 20px var(--accent-glow); }
+        .btn-accent:hover { transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow); filter: brightness(1.1); }
+        .btn-accent:disabled { opacity: 0.5; cursor: not-allowed; transform: none;
+            filter: none; }
+
+        .link-text { display: block; text-align: center; margin-top: 24px;
+            color: var(--text-dim); font-size: 0.85rem; }
+        .link-text a { color: var(--accent); text-decoration: none; font-weight: 600; }
+        .link-text a:hover { text-decoration: underline; }
+
+        @media (max-width: 540px) {
+            .auth-card { padding: 32px 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="/" class="nav-brand"><i>PQ</i> PQ-PKI</a>
+            <div class="nav-links">
+                <a href="/">Platform</a>
+                <a href="/register">Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="auth-page">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Authenticate</h1>
+                <p>Upload your JSON identity certificate to verify.</p>
+            </div>
+
+            {% if error %}
+            <div class="flash flash-error">{{ error }}</div>
+            {% endif %}
+
+            <form id="loginForm" action="/login" method="POST">
+                <div class="upload-zone" id="dropZone">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-text">
+                        Drag &amp; drop your <strong>identity_cert.json</strong> here<br>
+                        or <span onclick="document.getElementById('fileInput').click()">browse files</span>
+                    </div>
+                    <div class="file-name" id="fileName"></div>
+                </div>
+                <input type="file" id="fileInput" accept=".json" class="hidden-input">
+                <textarea name="cert_json" id="certJsonField" class="hidden-input"></textarea>
+
+                <button type="submit" class="btn btn-accent" id="submitBtn" disabled>
+                    Verify &amp; Sign In
+                </button>
+            </form>
+
+            <div class="link-text">
+                Don't have credentials? <a href="/register">Create Identity</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const certField = document.getElementById('certJsonField');
+        const submitBtn = document.getElementById('submitBtn');
+        const fileNameEl = document.getElementById('fileName');
+
+        function handleFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                certField.value = e.target.result;
+                fileNameEl.textContent = '✓ ' + file.name;
+                dropZone.classList.add('has-file');
+                submitBtn.disabled = false;
+            };
+            reader.readAsText(file);
+        }
+
+        fileInput.addEventListener('change', function() { handleFile(this.files[0]); });
+
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault(); dropZone.style.borderColor = 'var(--accent)';
+        });
+        dropZone.addEventListener('dragleave', function() {
+            if (!dropZone.classList.contains('has-file'))
+                dropZone.style.borderColor = 'rgba(255,255,255,0.1)';
+        });
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault(); handleFile(e.dataTransfer.files[0]);
+        });
+        dropZone.addEventListener('click', function() { fileInput.click(); });
+    </script>
+</body>
+</html>

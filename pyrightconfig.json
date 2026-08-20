@@ -1,0 +1,10 @@
+{
+  "executionEnvironments": [
+    { "root": "ca", "extraPaths": ["ca"] },
+    { "root": "ct_log", "extraPaths": ["ct_log"] },
+    { "root": "ocsp", "extraPaths": ["ocsp"] },
+    { "root": "migration", "extraPaths": ["migration"] },
+    { "root": "portal", "extraPaths": ["portal"] }
+  ],
+  "reportMissingImports": "warning"
+}

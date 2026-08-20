@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PQ-PKI — Post-Quantum Digital Identity</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════ RESET & BASE ═══════ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --bg: #0c0c0f;
+            --surface: #16161a;
+            --surface-light: #1e1e24;
+            --border: rgba(255,255,255,0.06);
+            --accent: #e8530e;
+            --accent-hover: #ff6b2b;
+            --accent-glow: rgba(232, 83, 14, 0.3);
+            --green: #22c55e;
+            --text: #ededef;
+            --text-dim: #7f7f8c;
+            --radius: 12px;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* ═══════ AMBIENT LIGHTING ═══════ */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -30%; right: -10%;
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(232, 83, 14, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -30%; left: -10%;
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ═══════ NAVBAR ═══════ */
+        .nav {
+            position: fixed; top: 0; width: 100%;
+            height: 72px;
+            background: rgba(12, 12, 15, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+            display: flex; align-items: center;
+        }
+        .nav-inner {
+            max-width: 1200px; width: 100%;
+            margin: 0 auto; padding: 0 32px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .nav-brand {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 800; font-size: 1.15rem; color: #fff;
+            text-decoration: none; letter-spacing: -0.02em;
+        }
+        .nav-brand i {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--accent), #ff7a3d);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-style: normal; font-size: 0.85rem; color: #fff; font-weight: 900;
+        }
+        .nav-links { display: flex; gap: 32px; align-items: center; }
+        .nav-links a {
+            color: var(--text-dim); font-size: 0.9rem; font-weight: 500;
+            text-decoration: none; transition: color 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: #fff; }
+
+        /* ═══════ BUTTONS ═══════ */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 12px 24px; font-weight: 600; font-size: 0.9rem;
+            border-radius: 10px; cursor: pointer;
+            transition: all 0.25s ease; text-decoration: none;
+            border: none; font-family: var(--font);
+        }
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), #d4480b);
+            color: #fff;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+            filter: brightness(1.1);
+        }
+        .btn-ghost {
+            background: rgba(255,255,255,0.04);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+        .btn-nav {
+            padding: 8px 20px;
+            background: linear-gradient(135deg, var(--accent), #d4480b);
+            color: #fff; font-weight: 600; font-size: 0.85rem;
+            border-radius: 8px; text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-nav:hover { filter: brightness(1.15); transform: translateY(-1px); }
+        .btn-full { width: 100%; }
+
+        /* ═══════ HERO ═══════ */
+        .hero {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center;
+            padding: 120px 32px 80px;
+            position: relative; z-index: 1;
+        }
+        .hero-inner { max-width: 800px; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.8rem; font-weight: 500;
+            color: var(--text-dim);
+            margin-bottom: 32px;
+        }
+        .hero-badge .dot {
+            width: 7px; height: 7px;
+            background: var(--green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--green);
+            animation: pulse 2.5s infinite;
+        }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.04em;
+            margin-bottom: 24px;
+            color: #fff;
+        }
+        .hero h1 .gradient {
+            background: linear-gradient(135deg, var(--accent), #ff7a3d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin: 0 auto 40px;
+            line-height: 1.7;
+        }
+        .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+        /* ═══════ SECTION ═══════ */
+        .section {
+            padding: 100px 32px;
+            position: relative; z-index: 1;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+        .section-header h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #fff;
+            margin-bottom: 16px;
+        }
+        .section-header p {
+            font-size: 1.05rem;
+            color: var(--text-dim);
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        /* ═══════ FEATURES GRID ═══════ */
+        .features {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px 32px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(232, 83, 14, 0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .feature-card:hover::before { opacity: 1; }
+        .feature-icon {
+            width: 48px; height: 48px;
+            border-radius: 10px;
+            background: rgba(232, 83, 14, 0.1);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+        .feature-card h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        .feature-card p {
+            font-size: 0.92rem;
+            color: var(--text-dim);
+            line-height: 1.65;
+        }
+
+        /* ═══════ FOOTER ═══════ */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 40px 32px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            position: relative; z-index: 1;
+        }
+
+        /* ═══════ RESPONSIVE ═══════ */
+        @media (max-width: 768px) {
+            .nav-links { gap: 16px; }
+            .hero { padding: 100px 20px 60px; }
+            .section { padding: 60px 20px; }
+            .features { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="/" class="nav-brand">
+                <i>PQ</i>
+                PQ-PKI
+            </a>
+            <div class="nav-links">
+                <a href="/" class="active">Platform</a>
+                <a href="/live-demo">Live Demo</a>
+                <a href="/login">Authenticate</a>
+                <a href="/register" class="btn-nav">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-badge">
+                <span class="dot"></span>
+                NIST Post-Quantum Standard · Live
+            </div>
+            <h1>
+                Quantum-Resistant<br>
+                <span class="gradient">Digital Identity.</span>
+            </h1>
+            <p>
+                Enterprise-grade Public Key Infrastructure engineered with 
+                Dilithium3 lattice-based signatures. Future-proof your 
+                critical infrastructure against next-generation threats.
+            </p>
+            <div class="hero-actions">
+                <a href="/register" class="btn btn-accent">Deploy Identity →</a>
+                <a href="/login" class="btn btn-ghost">System Access</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: var(--surface);">
+        <div class="section-header">
+            <h2>Security Architecture</h2>
+            <p>Zero-trust infrastructure with cryptographic agility and end-to-end auditability.</p>
+        </div>
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <h3>Dilithium3 Signatures</h3>
+                <p>NIST-standardized lattice-based digital signatures for unforgeable certificate issuance across root and intermediate CA hierarchies.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>AI-Hardened OCSP</h3>
+                <p>Real-time revocation checking with ML-based traffic classification that autonomously detects and drops DDoS attacks.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔗</div>
+                <h3>Certificate Transparency</h3>
+                <p>Every identity is permanently recorded in a Merkle tree append-only log, ensuring cryptographically verifiable issuance.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        PQ-PKI National Digital Identity Platform · Powered by Post-Quantum Cryptography
+    </footer>
+
+</body>
+</html>

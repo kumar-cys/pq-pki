@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — PQ-PKI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #0c0c0f; --surface: #16161a; --surface-light: #1e1e24;
+            --border: rgba(255,255,255,0.06); --accent: #e8530e;
+            --accent-glow: rgba(232,83,14,0.3); --green: #22c55e;
+            --text: #ededef; --text-dim: #7f7f8c; --radius: 12px;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+        }
+        body {
+            font-family: var(--font); background: var(--bg); color: var(--text);
+            line-height: 1.6; -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+        body::before {
+            content: ''; position: fixed; top: -30%; right: -10%;
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(232,83,14,0.06) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+        }
+
+        .nav { position: fixed; top: 0; width: 100%; height: 72px;
+            background: rgba(12,12,15,0.85); backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border); z-index: 100;
+            display: flex; align-items: center; }
+        .nav-inner { max-width: 1200px; width: 100%; margin: 0 auto; padding: 0 32px;
+            display: flex; justify-content: space-between; align-items: center; }
+        .nav-brand { display: flex; align-items: center; gap: 10px;
+            font-weight: 800; font-size: 1.15rem; color: #fff; text-decoration: none; }
+        .nav-brand i { width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--accent), #ff7a3d);
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-style: normal; font-size: 0.85rem; color: #fff; font-weight: 900; }
+        .nav-links a { color: var(--text-dim); font-size: 0.9rem; font-weight: 500;
+            text-decoration: none; padding: 8px 20px; border: 1px solid var(--border);
+            border-radius: 8px; transition: all 0.2s; }
+        .nav-links a:hover { background: rgba(255,255,255,0.05); color: #fff; }
+
+        .dash-container {
+            max-width: 1000px; margin: 0 auto; padding: 112px 32px 64px;
+            position: relative; z-index: 1;
+        }
+
+        /* Header */
+        .dash-head { margin-bottom: 40px; display: flex;
+            justify-content: space-between; align-items: flex-end;
+            padding-bottom: 28px; border-bottom: 1px solid var(--border); }
+        .dash-head h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em;
+            color: #fff; margin-bottom: 6px; }
+        .dash-head p { color: var(--text-dim); font-size: 0.95rem; }
+        .status-pill { display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 16px; background: rgba(34,197,94,0.08);
+            border: 1px solid rgba(34,197,94,0.2); border-radius: 50px;
+            color: var(--green); font-weight: 600; font-size: 0.85rem; }
+        .status-dot { width: 8px; height: 8px; background: var(--green);
+            border-radius: 50%; box-shadow: 0 0 10px var(--green);
+            animation: pulse 2.5s infinite; }
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity: .35; } }
+
+        /* Grid */
+        .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 32px; }
+        .card-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--text-dim); margin-bottom: 24px;
+            padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+        .info-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; }
+        .info-row:last-child { margin-bottom: 0; }
+        .info-key { font-size: 0.78rem; font-weight: 600; color: var(--text-dim);
+            text-transform: uppercase; letter-spacing: 0.04em; }
+        .info-val { font-size: 1.05rem; color: #fff; font-weight: 500; }
+        .info-val.mono { font-family: var(--mono); font-size: 0.85rem;
+            color: var(--text-dim); word-break: break-all; }
+        .info-val.good { color: var(--green); font-weight: 600; }
+
+        /* Full-width card */
+        .card-full { grid-column: 1 / -1; }
+        .json-block {
+            background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 10px; padding: 20px; font-family: var(--mono);
+            font-size: 0.82rem; color: var(--text-dim); overflow-x: auto;
+            line-height: 1.7; white-space: pre;
+        }
+        .json-key { color: #7dd3fc; }
+        .json-str { color: #86efac; }
+
+        @media (max-width: 768px) {
+            .dash-grid { grid-template-columns: 1fr; }
+            .dash-head { flex-direction: column; align-items: flex-start; gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="/" class="nav-brand"><i>PQ</i> PQ-PKI</a>
+            <div class="nav-links">
+                <a href="/">← Sign Out</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dash-container">
+        <div class="dash-head">
+            <div>
+                <h1>Welcome{% if user_info %}, {{ user_info.name }}{% endif %}</h1>
+                <p>Your post-quantum digital identity is verified and active.</p>
+            </div>
+            <div class="status-pill">
+                <span class="status-dot"></span>
+                Authenticated
+            </div>
+        </div>
+
+        <div class="dash-grid">
+
+            <!-- Identity Profile -->
+            <div class="card">
+                <div class="card-title">Identity Profile</div>
+                {% if user_info %}
+                <div class="info-row">
+                    <span class="info-key">Full Name</span>
+                    <span class="info-val">{{ user_info.name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Email</span>
+                    <span class="info-val">{{ user_info.email }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">National ID</span>
+                    <span class="info-val">{{ user_info.national_id }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Registered</span>
+                    <span class="info-val mono">{{ user_info.registered_at or 'N/A' }}</span>
+                </div>
+                {% else %}
+                <div class="info-row">
+                    <span class="info-val mono">User information not available.</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Cryptographic Trust -->
+            <div class="card">
+                <div class="card-title">Cryptographic Trust</div>
+                <div class="info-row">
+                    <span class="info-key">Signature Algorithm</span>
+                    <span class="info-val">Dilithium3 (NIST)</span>
+                </div>
+                {% if cert_details %}
+                <div class="info-row">
+                    <span class="info-key">Certificate Serial</span>
+                    <span class="info-val mono">{{ cert_details.serial_number or cert_details.get('serial', 'N/A') }}</span>
+                </div>
+                {% endif %}
+                <div class="info-row">
+                    <span class="info-key">OCSP Status</span>
+                    <span class="info-val good">
+                        ✓ {{ ocsp_status | default('GOOD') }}
+                    </span>
+                </div>
+                {% if ct_proof %}
+                <div class="info-row">
+                    <span class="info-key">CT Log</span>
+                    <span class="info-val {% if ct_proof.get('included') %}good{% endif %}">
+                        {% if ct_proof.get('included') %}✓ Included{% else %}Pending{% endif %}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Certificate Details (Full Width) -->
+            {% if cert_details %}
+            <div class="card card-full">
+                <div class="card-title">Certificate Details</div>
+                <div class="json-block"><span class="json-key">"serial_number"</span>: <span class="json-str">"{{ cert_details.serial_number or 'N/A' }}"</span>,
+<span class="json-key">"subject"</span>: <span class="json-str">"{{ cert_details.subject or 'N/A' }}"</span>,
+<span class="json-key">"issuer"</span>: <span class="json-str">"{{ cert_details.issuer or 'N/A' }}"</span>,
+<span class="json-key">"valid_from"</span>: <span class="json-str">"{{ cert_details.valid_from or cert_details.get('not_before', 'N/A') }}"</span>,
+<span class="json-key">"valid_to"</span>: <span class="json-str">"{{ cert_details.valid_to or cert_details.get('not_after', 'N/A') }}"</span>,
+<span class="json-key">"signature_algorithm"</span>: <span class="json-str">"Dilithium3"</span></div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</body>
+</html>

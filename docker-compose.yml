@@ -1,0 +1,228 @@
+version: "3.9"
+
+networks:
+  pq-pki-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  ca_keys:
+  ocsp_data:
+  ct_data:
+
+
+services:
+
+  # ── PostgreSQL ────────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: pq-postgres
+    environment:
+      POSTGRES_USER: pqpki
+      POSTGRES_PASSWORD: pqpki_secret
+      POSTGRES_DB: pqpki
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - pq-pki-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U pqpki" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Redis ─────────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: pq-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - pq-pki-network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Certificate Authority ─────────────────────────────────────────────────────
+  pq-ca:
+    build: ./ca
+    container_name: pq-ca
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: sqlite:////app/data/ca.db
+      CA_KEYS_DIR: /app/keys
+    volumes:
+      - ca_keys:/app/keys
+    networks:
+      - pq-pki-network
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8001/health')\"" ]
+      interval: 20s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    restart: unless-stopped
+
+  # ── OCSP Responder x3 ─────────────────────────────────────────────────────────
+  ocsp-1:
+    build: ./ocsp
+    container_name: ocsp-1
+    environment:
+      CA_API_URL: http://pq-ca:8001
+      REDIS_URL: redis://redis:6379/0
+      OCSP_KEYS_DIR: /app/data
+      MODEL_PATH: /app/data/model.pkl
+      DOS_LOG_PATH: /app/logs/dos_log.txt
+    volumes:
+      - ocsp_data:/app/data
+    networks:
+      - pq-pki-network
+    depends_on:
+      pq-ca:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8002/ocsp/status')\"" ]
+      interval: 20s
+      timeout: 10s
+      start_period: 45s
+      retries: 3
+    restart: unless-stopped
+
+  ocsp-2:
+    build: ./ocsp
+    container_name: ocsp-2
+    environment:
+      CA_API_URL: http://pq-ca:8001
+      REDIS_URL: redis://redis:6379/0
+      OCSP_KEYS_DIR: /app/data
+      MODEL_PATH: /app/data/model.pkl
+      DOS_LOG_PATH: /app/logs/dos_log.txt
+    volumes:
+      - ocsp_data:/app/data
+    networks:
+      - pq-pki-network
+    depends_on:
+      pq-ca:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ocsp-3:
+    build: ./ocsp
+    container_name: ocsp-3
+    environment:
+      CA_API_URL: http://pq-ca:8001
+      REDIS_URL: redis://redis:6379/0
+      OCSP_KEYS_DIR: /app/data
+      MODEL_PATH: /app/data/model.pkl
+      DOS_LOG_PATH: /app/logs/dos_log.txt
+    volumes:
+      - ocsp_data:/app/data
+    networks:
+      - pq-pki-network
+    depends_on:
+      pq-ca:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ── CT Log ────────────────────────────────────────────────────────────────────
+  ct-log:
+    build: ./ct_log
+    container_name: ct-log
+    environment:
+      CT_DATABASE_URL: sqlite:////app/data/ct.db
+    volumes:
+      - ct_data:/app/data
+    networks:
+      - pq-pki-network
+    ports:
+      - "8003:8003"
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8003/ct/root')\"" ]
+      interval: 20s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+  # ── Migration / TLS Simulator ─────────────────────────────────────────────────
+  migration:
+    build: ./migration
+    container_name: pq-migration
+    environment:
+      MIGRATION_KEYS_DIR: /app/keys
+    volumes:
+      - ca_keys:/app/keys
+    networks:
+      - pq-pki-network
+    ports:
+      - "8004:8004"
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8004/health')\"" ]
+      interval: 20s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    restart: unless-stopped
+
+  # ── Portal ────────────────────────────────────────────────────────────────────
+  portal:
+    build: ./portal
+    container_name: pq-portal
+    environment:
+      CA_API_URL: http://pq-ca:8001
+      OCSP_API_URL: http://ocsp-1:8002
+      CT_API_URL: http://ct-log:8003
+      PORTAL_DB_URL: sqlite:////app/data/portal.db
+    volumes:
+      - ct_data:/app/data
+    networks:
+      - pq-pki-network
+    depends_on:
+      pq-ca:
+        condition: service_healthy
+      ct-log:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8005/health')\"" ]
+      interval: 20s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+    restart: unless-stopped
+
+  # ── Nginx Load Balancer ───────────────────────────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: pq-nginx
+    ports:
+      - "80:80"
+      - "8002:80" # Direct OCSP debug access via Nginx → OCSP cluster
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - pq-pki-network
+    depends_on:
+      - pq-ca
+      - ocsp-1
+      - ocsp-2
+      - ocsp-3
+      - ct-log
+      - migration
+      - portal
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -q --spider http://localhost/nginx-health || exit 1" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped

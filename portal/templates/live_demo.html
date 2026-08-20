@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PQ-PKI — Live System Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #0c0c0f; --surface: #16161a; --surface-light: #1e1e24;
+            --border: rgba(255,255,255,0.06); --accent: #e8530e;
+            --accent-glow: rgba(232,83,14,0.3); --green: #22c55e;
+            --red: #ef4444; --blue: #3b82f6; --purple: #a855f7;
+            --yellow: #f59e0b; --cyan: #22d3ee;
+            --text: #ededef; --text-dim: #7f7f8c; --radius: 12px;
+            --font: 'Inter', sans-serif; --mono: 'JetBrains Mono', monospace;
+        }
+        body { font-family: var(--font); background: var(--bg); color: var(--text);
+               -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+        body::before { content:''; position:fixed; top:-30%; right:-10%; width:700px; height:700px;
+            background:radial-gradient(circle,rgba(232,83,14,.07) 0%,transparent 70%);
+            pointer-events:none; z-index:0; }
+
+        /* Nav */
+        .nav { position:fixed; top:0; width:100%; height:68px;
+            background:rgba(12,12,15,.9); backdrop-filter:blur(24px);
+            border-bottom:1px solid var(--border); z-index:100;
+            display:flex; align-items:center; }
+        .nav-inner { max-width:1400px; width:100%; margin:0 auto; padding:0 32px;
+            display:flex; justify-content:space-between; align-items:center; }
+        .nav-brand { display:flex; align-items:center; gap:10px; font-weight:800;
+            font-size:1.1rem; color:#fff; text-decoration:none; }
+        .nav-brand i { width:30px; height:30px; background:linear-gradient(135deg,var(--accent),#ff7a3d);
+            border-radius:7px; display:flex; align-items:center; justify-content:center;
+            font-style:normal; font-size:.8rem; color:#fff; font-weight:900; }
+        .nav-links { display:flex; gap:24px; align-items:center; }
+        .nav-links a { color:var(--text-dim); font-size:.88rem; font-weight:500;
+            text-decoration:none; transition:color .2s; }
+        .nav-links a:hover, .nav-links a.active { color:#fff; }
+        .btn-nav { padding:7px 18px; background:linear-gradient(135deg,var(--accent),#d4480b);
+            color:#fff; font-weight:600; font-size:.82rem; border-radius:8px;
+            text-decoration:none; transition:all .2s; }
+
+        /* Hero */
+        .hero { padding:100px 32px 32px; text-align:center; position:relative; z-index:1; }
+        .hero-badge { display:inline-flex; align-items:center; gap:8px; padding:5px 14px;
+            background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:50px;
+            font-size:.78rem; font-weight:500; color:var(--text-dim); margin-bottom:20px; }
+        .hero-badge .dot { width:7px; height:7px; background:var(--green); border-radius:50%;
+            box-shadow:0 0 8px var(--green); animation:pulse 2.5s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+        .hero h1 { font-size:clamp(1.8rem,3.5vw,2.8rem); font-weight:900;
+            letter-spacing:-.04em; color:#fff; margin-bottom:12px; }
+        .hero h1 .g { background:linear-gradient(135deg,var(--accent),#ff7a3d);
+            -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+        .hero p { font-size:.98rem; color:var(--text-dim); max-width:520px; margin:0 auto 28px; }
+        .run-btn { display:inline-flex; align-items:center; gap:9px; padding:14px 36px;
+            background:linear-gradient(135deg,var(--accent),#d4480b); color:#fff;
+            font-size:.95rem; font-weight:700; border-radius:10px; border:none; cursor:pointer;
+            font-family:var(--font); box-shadow:0 4px 24px var(--accent-glow); transition:all .25s; }
+        .run-btn:hover:not(:disabled) { transform:translateY(-2px); filter:brightness(1.1);
+            box-shadow:0 8px 36px var(--accent-glow); }
+        .run-btn:disabled { opacity:.6; cursor:not-allowed; }
+
+        /* Two-panel layout */
+        .workspace { max-width:1400px; margin:0 auto; padding:24px 24px 80px;
+            display:grid; grid-template-columns:1fr 1fr; gap:20px; position:relative; z-index:1; }
+        @media(max-width:900px) { .workspace { grid-template-columns:1fr; } }
+
+        /* Left panel — Step cards */
+        .panel { display:flex; flex-direction:column; gap:0; }
+        .panel-title { font-size:.78rem; font-weight:700; letter-spacing:.08em;
+            text-transform:uppercase; color:var(--text-dim); margin-bottom:14px;
+            display:flex; align-items:center; gap:8px; }
+        .panel-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+        .phase { margin-bottom:20px; }
+        .phase-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+        .phase-badge { padding:4px 12px; border-radius:20px; font-size:.72rem; font-weight:700;
+            letter-spacing:.05em; text-transform:uppercase; }
+        .phase-1 .phase-badge { background:rgba(232,83,14,.12); color:var(--accent); border:1px solid rgba(232,83,14,.25); }
+        .phase-2 .phase-badge { background:rgba(59,130,246,.12); color:var(--blue); border:1px solid rgba(59,130,246,.25); }
+        .phase-3 .phase-badge { background:rgba(168,85,247,.12); color:var(--purple); border:1px solid rgba(168,85,247,.25); }
+        .phase-title-text { font-size:.88rem; font-weight:700; color:#fff; }
+
+        .steps { display:flex; flex-direction:column; gap:8px; }
+        .step-card { background:var(--surface); border:1px solid var(--border);
+            border-radius:9px; overflow:hidden; transition:all .25s ease; }
+        .step-card.running { border-color:rgba(232,83,14,.4); box-shadow:0 0 16px rgba(232,83,14,.08); }
+        .step-card.pass   { border-color:rgba(34,197,94,.3);  box-shadow:0 0 12px rgba(34,197,94,.06); }
+        .step-card.fail   { border-color:rgba(239,68,68,.3); }
+        .step-head { display:flex; align-items:center; gap:12px; padding:11px 14px; }
+        .step-icon { width:28px; height:28px; border-radius:7px; flex-shrink:0;
+            display:flex; align-items:center; justify-content:center; font-size:.9rem;
+            background:var(--surface-light); border:1px solid var(--border); transition:all .25s; }
+        .step-card.running .step-icon { background:rgba(232,83,14,.15); border-color:rgba(232,83,14,.4); }
+        .step-card.pass .step-icon   { background:rgba(34,197,94,.15);  border-color:rgba(34,197,94,.4); }
+        .step-card.fail .step-icon   { background:rgba(239,68,68,.15);  border-color:rgba(239,68,68,.4); }
+        .step-info { flex:1; min-width:0; }
+        .step-name { font-size:.82rem; font-weight:600; color:var(--text-dim);
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .step-card.running .step-name,
+        .step-card.pass .step-name,
+        .step-card.fail .step-name { color:#fff; }
+        .step-status-label { font-size:.72rem; color:var(--text-dim); margin-top:2px; }
+        .step-card.running .step-status-label { color:var(--accent); }
+        .step-card.pass .step-status-label   { color:var(--green); }
+        .step-card.fail .step-status-label   { color:var(--red); }
+        .step-latency { font-size:.75rem; font-weight:600; padding:3px 8px;
+            border-radius:5px; background:var(--surface-light); flex-shrink:0; }
+        .step-card.pass .step-latency { color:var(--green); }
+
+        /* Spinner */
+        .spinner { width:14px; height:14px; border:2px solid rgba(232,83,14,.3);
+            border-top-color:var(--accent); border-radius:50%;
+            animation:spin .6s linear infinite; display:inline-block; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        /* Right panel — Terminal */
+        .terminal-panel { display:flex; flex-direction:column; height:calc(100vh - 220px);
+            min-height:500px; position:sticky; top:90px; }
+        .term-header { display:flex; align-items:center; gap:8px; padding:10px 14px;
+            background:#111114; border:1px solid var(--border); border-radius:9px 9px 0 0;
+            border-bottom:none; flex-shrink:0; }
+        .term-dots { display:flex; gap:6px; }
+        .term-dot { width:11px; height:11px; border-radius:50%; }
+        .td-red   { background:#ff5f57; }
+        .td-yellow{ background:#ffbd2e; }
+        .td-green { background:#28c840; }
+        .term-title { font-size:.78rem; color:var(--text-dim); font-weight:500; margin-left:4px; }
+        .term-status { margin-left:auto; display:flex; align-items:center; gap:6px;
+            font-size:.72rem; color:var(--text-dim); }
+        .term-live-dot { width:6px; height:6px; border-radius:50%; background:var(--text-dim); }
+        .term-live-dot.active { background:var(--green); animation:pulse 1.5s infinite; }
+
+        .terminal { flex:1; background:#0a0a0d; border:1px solid var(--border);
+            border-radius:0 0 9px 9px; padding:14px; overflow-y:auto;
+            font-family:var(--mono); font-size:.75rem; line-height:1.65; }
+        .log-line { display:flex; gap:10px; margin-bottom:2px; }
+        .log-ts { color:#4a5568; flex-shrink:0; }
+        .log-svc { flex-shrink:0; min-width:90px; font-weight:500; }
+        .log-msg { word-break:break-all; }
+        .c-white  { color:#e2e8f0; }
+        .c-green  { color:#68d391; }
+        .c-cyan   { color:#63b3ed; }
+        .c-yellow { color:#f6e05e; }
+        .c-red    { color:#fc8181; }
+        .c-accent { color:#f6ad55; font-weight:700; }
+        .svc-system  { color:#718096; }
+        .svc-pq-ca   { color:#68d391; }
+        .svc-ct-log  { color:#63b3ed; }
+        .svc-ocsp-1  { color:#b794f4; }
+        .svc-redis   { color:#f6ad55; }
+        .svc-nginx   { color:#76e4f7; }
+        .svc-pq-migration { color:#fc8181; }
+        .term-cursor { display:inline-block; width:8px; height:14px; background:#e8530e;
+            animation:blink 1s step-end infinite; vertical-align:bottom; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+        /* Summary */
+        .summary { max-width:1400px; margin:0 auto 60px; padding:0 24px; position:relative; z-index:1; display:none; }
+        .summary.visible { display:block; }
+        .summary h2 { font-size:1.3rem; font-weight:800; color:#fff; margin-bottom:20px;
+            display:flex; align-items:center; gap:10px; }
+        .summary-score { font-size:.9rem; padding:4px 12px; border-radius:20px; font-weight:700;
+            background:rgba(34,197,94,.12); color:var(--green); border:1px solid rgba(34,197,94,.25); }
+        .result-table { width:100%; border-collapse:collapse; font-size:.83rem; }
+        .result-table th { text-align:left; padding:9px 14px; color:var(--text-dim); font-weight:600;
+            text-transform:uppercase; letter-spacing:.06em; font-size:.72rem;
+            border-bottom:1px solid var(--border); }
+        .result-table td { padding:10px 14px; border-bottom:1px solid rgba(255,255,255,.03); }
+        .badge-pass { display:inline-flex; align-items:center; gap:4px; padding:2px 9px;
+            background:rgba(34,197,94,.1); color:var(--green); border-radius:5px; font-size:.75rem; font-weight:600; }
+        .badge-fail { display:inline-flex; align-items:center; gap:4px; padding:2px 9px;
+            background:rgba(239,68,68,.1); color:var(--red); border-radius:5px; font-size:.75rem; font-weight:600; }
+        .total-row td { font-weight:700; color:#fff; border-top:1px solid var(--border); padding-top:14px; }
+        .again-btn { display:inline-flex; align-items:center; gap:7px; margin-top:20px; padding:10px 24px;
+            background:var(--surface); border:1px solid var(--border); color:var(--text);
+            border-radius:9px; font-size:.87rem; font-weight:600; cursor:pointer;
+            font-family:var(--font); transition:all .2s; }
+        .again-btn:hover { background:var(--surface-light); }
+
+        /* Key Size Comparison */
+        .keycmp { max-width:1400px; margin:0 auto 32px; padding:0 24px; position:relative; z-index:1; }
+        .keycmp-inner { background:var(--surface); border:1px solid var(--border); border-radius:12px;
+            padding:24px 28px; }
+        .keycmp-title { font-size:.78rem; font-weight:700; letter-spacing:.08em;
+            text-transform:uppercase; color:var(--text-dim); margin-bottom:18px;
+            display:flex; align-items:center; gap:10px; }
+        .keycmp-title::after { content:''; flex:1; height:1px; background:var(--border); }
+        .keycmp-grid { display:grid; grid-template-columns:1fr auto 1fr; gap:20px; align-items:start; }
+        @media(max-width:800px) { .keycmp-grid { grid-template-columns:1fr; } .arrow-col { display:none; } }
+        .cmp-table { width:100%; border-collapse:collapse; font-size:.8rem; }
+        .cmp-table thead th { padding:7px 12px; font-size:.72rem; font-weight:700;
+            text-transform:uppercase; letter-spacing:.06em; border-bottom:1px solid var(--border); }
+        .cmp-table tbody td { padding:8px 12px; border-bottom:1px solid rgba(255,255,255,.03); }
+        .cmp-table tbody tr:last-child td { border-bottom:none; }
+        .tbl-before thead th { color:#ef4444; }
+        .tbl-after  thead th { color:#22c55e; }
+        .tbl-before .algo { color:var(--text-dim); font-weight:600; }
+        .tbl-after  .algo { color:#fff; font-weight:700; }
+        .highlight-row td { background:rgba(34,197,94,.06); }
+        .num { font-family:var(--mono); color:#e2e8f0; }
+        .arrow-col { display:flex; align-items:center; justify-content:center;
+            font-size:1.8rem; color:var(--accent); padding-top:36px; }
+        .cmp-note { margin-top:16px; padding:10px 14px; background:rgba(232,83,14,.06);
+            border:1px solid rgba(232,83,14,.15); border-radius:8px; font-size:.78rem;
+            color:var(--text-dim); line-height:1.6; }
+        .cmp-note strong { color:var(--accent); }
+    </style>
+</head>
+<body>
+
+<nav class="nav">
+    <div class="nav-inner">
+        <a href="/" class="nav-brand"><i>PQ</i> PQ-PKI</a>
+        <div class="nav-links">
+            <a href="/">Platform</a>
+            <a href="/live-demo" class="active">Live Demo</a>
+            <a href="/login">Authenticate</a>
+            <a href="/register" class="btn-nav">Get Started</a>
+        </div>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-badge"><span class="dot"></span>Live API calls · SSE streaming · 10 steps</div>
+    <h1>End-to-End <span class="g">PQ-PKI Flow</span></h1>
+    <p>Watch all 3 phases execute live — step cards update in real time while the terminal streams server logs.</p>
+    <button class="run-btn" id="runBtn" onclick="startDemo()">
+        <span>▶</span> Run Live Demo
+    </button>
+</section>
+
+<!-- Key Size Comparison -->
+<div class="keycmp">
+    <div class="keycmp-inner">
+        <div class="keycmp-title">Cryptographic Key Size — Before vs After Quantum Migration</div>
+        <div class="keycmp-grid">
+
+            <!-- Before -->
+            <div>
+                <table class="cmp-table tbl-before">
+                    <thead><tr><th>🔴 Before (Classical)</th><th>Public Key</th><th>Private Key</th><th>Signature</th></tr></thead>
+                    <tbody>
+                        <tr><td class="algo">RSA-2048</td><td class="num">256 B</td><td class="num">1,218 B</td><td class="num">256 B</td></tr>
+                        <tr><td class="algo">RSA-4096</td><td class="num">512 B</td><td class="num">2,349 B</td><td class="num">512 B</td></tr>
+                        <tr><td class="algo">ECDSA P-256</td><td class="num">64 B</td><td class="num">32 B</td><td class="num">64 B</td></tr>
+                        <tr><td class="algo">ECDSA P-384</td><td class="num">96 B</td><td class="num">48 B</td><td class="num">96 B</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Arrow -->
+            <div class="arrow-col">→</div>
+
+            <!-- After -->
+            <div>
+                <table class="cmp-table tbl-after">
+                    <thead><tr><th>🟢 After (Post-Quantum)</th><th>Public Key</th><th>Private Key</th><th>Signature</th></tr></thead>
+                    <tbody>
+                        <tr><td class="algo">Dilithium2 (L2)</td><td class="num">1,312 B</td><td class="num">2,528 B</td><td class="num">2,420 B</td></tr>
+                        <tr class="highlight-row" id="live-key-row">
+                            <td class="algo">⭐ Dilithium3 (L3) <span id="live-key-badge" style="display:none;font-size:.68rem;padding:2px 7px;background:rgba(232,83,14,.2);color:#e8530e;border-radius:4px;margin-left:4px;font-weight:700;">LIVE</span></td>
+                            <td class="num" id="live-pk">1,952 B</td>
+                            <td class="num" id="live-sk">4,000 B</td>
+                            <td class="num" id="live-sig">3,293 B</td>
+                        </tr>
+                        <tr><td class="algo">Dilithium5 (L5)</td><td class="num">2,592 B</td><td class="num">4,864 B</td><td class="num">4,595 B</td></tr>
+                        <tr style="opacity:.5"><td class="algo">vs ECDSA P-256</td><td class="num">×30</td><td class="num">×125</td><td class="num">×51</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="cmp-note">
+            <strong>This project uses Dilithium3 (NIST Level 3, standardized as ML-DSA-65 in FIPS 204).</strong>
+            Keys are ~30× larger than ECDSA but provide security against both classical and quantum computers.
+            Security is based on the <strong>Module Learning With Errors (MLWE)</strong> lattice problem — no known quantum speedup exists.
+        </div>
+    </div>
+</div>
+
+<div class="workspace">
+    <!-- LEFT: Step Cards -->
+    <div class="panel">
+        <div class="panel-title">Flow Steps</div>
+
+        <div class="phase phase-1">
+            <div class="phase-header">
+                <div class="phase-badge">Phase 1</div>
+                <div class="phase-title-text">Lattice-Based CA</div>
+            </div>
+            <div class="steps">
+                <div class="step-card idle" id="step-0">
+                    <div class="step-head">
+                        <div class="step-icon">🔑</div>
+                        <div class="step-info">
+                            <div class="step-name">Issue PQ Certificate (Dilithium3)</div>
+                            <div class="step-status-label">Waiting…</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-card idle" id="step-1">
+                    <div class="step-head">
+                        <div class="step-icon">🌲</div>
+                        <div class="step-info">
+                            <div class="step-name">Submit to CT Log (Merkle Tree)</div>
+                            <div class="step-status-label">Waiting…</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-card idle" id="step-2">
+                    <div class="step-head">
+                        <div class="step-icon">✅</div>
+                        <div class="step-info">
+                            <div class="step-name">Verify Certificate Signature</div>
+                            <div class="step-status-label">Waiting…</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="phase phase-2">
+            <div class="phase-header">
+                <div class="phase-badge">Phase 2</div>
+                <div class="phase-title-text">HA OCSP + DoS Mitigation</div>
+            </div>
+            <div class="steps">
+                <div class="step-card idle" id="step-3">
+                    <div class="step-head">
+                        <div class="step-icon">🛡️</div>
+                        <div class="step-info">
+                            <div class="step-name">OCSP Status Check (expect: GOOD)</div>
+                            <div class="step-status-label">Waiting…</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-card idle" id="step-4">
+                    <div class="step-head">
+                        <div class="step-icon">⚡</div>
+                        <div class="step-info">
+                            <div class="step-name">Rate Limiter Health (Redis)</div>
+                            <div class="step-status-label">Waiting…</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-card idle" id="step-5">
+                    <div class="step-head">
+                        <div class="step-icon">📊</div>
+                        <div class="step-info">
+                            <div class="step-name">Load Test — 20 req via Nginx LB</div>
+                            <div class="step-status-label">Waiting…</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="phase phase-3">
+            <div class="phase-header">
+                <div class="phase-badge">Phase 3</div>
+                <div class="phase-title-text">Backward Compatibility</div>
+            </div>
+            <div class="steps">
+                <div class="step-card idle" id="step-6">
+                    <div class="step-head">
+                        <div class="step-icon">🔀</div>
+                        <div class="step-info">
+                            <div class="step-name">Issue Hybrid Cert (RSA + Dilithium3)</div>
+                            <div class="step-status-label">Waiting…</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-card idle" id="step-7">
+                    <div class="step-head">
+                        <div class="step-icon">🤝</div>
+                        <div class="step-info">
+                            <div class="step-name">Simulate PQ-TLS 1.3 Handshake</div>
+                            <div class="step-status-label">Waiting…</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-card idle" id="step-8">
+                    <div class="step-head">
+                        <div class="step-icon">🚫</div>
+                        <div class="step-info">
+                            <div class="step-name">Revoke Certificate via CA</div>
+                            <div class="step-status-label">Waiting…</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-card idle" id="step-9">
+                    <div class="step-head">
+                        <div class="step-icon">🔴</div>
+                        <div class="step-info">
+                            <div class="step-name">OCSP Re-Check (expect: REVOKED)</div>
+                            <div class="step-status-label">Waiting…</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Terminal -->
+    <div class="terminal-panel">
+        <div class="panel-title">Live Terminal Log</div>
+        <div class="term-header">
+            <div class="term-dots">
+                <div class="term-dot td-red"></div>
+                <div class="term-dot td-yellow"></div>
+                <div class="term-dot td-green"></div>
+            </div>
+            <span class="term-title">pq-pki — live stream</span>
+            <div class="term-status">
+                <div class="term-live-dot" id="liveDot"></div>
+                <span id="liveLabel">Idle</span>
+            </div>
+        </div>
+        <div class="terminal" id="terminal">
+            <div class="log-line">
+                <span class="log-ts">--:--:--</span>
+                <span class="log-svc svc-system">system</span>
+                <span class="log-msg c-white">Click "Run Live Demo" to start the stream…<span class="term-cursor"></span></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary -->
+<div class="summary" id="summary">
+    <h2>Demo Results <span class="summary-score" id="scoreLabel"></span></h2>
+    <table class="result-table">
+        <thead><tr><th>Step</th><th>Phase</th><th>Status</th><th>Latency</th></tr></thead>
+        <tbody id="summaryBody"></tbody>
+    </table>
+    <button class="again-btn" onclick="resetDemo()">↺ Run Again</button>
+</div>
+
+<script>
+    let es = null;
+    let running = false;
+    const phaseNames = {1: 'Phase 1 — CA', 2: 'Phase 2 — OCSP', 3: 'Phase 3 — Compat'};
+    const svcClass = {
+        'system':'svc-system','pq-ca':'svc-pq-ca','ct-log':'svc-ct-log',
+        'ocsp-1':'svc-ocsp-1','redis':'svc-redis','nginx':'svc-nginx',
+        'pq-migration':'svc-pq-migration'
+    };
+
+    function appendLog(ts, service, msg, colour) {
+        const term = document.getElementById('terminal');
+        const line = document.createElement('div');
+        line.className = 'log-line';
+        const sc = svcClass[service] || 'svc-system';
+        line.innerHTML = `<span class="log-ts">${ts}</span><span class="log-svc ${sc}">${service}</span><span class="log-msg c-${colour}">${escHtml(msg)}</span>`;
+        term.appendChild(line);
+        term.scrollTop = term.scrollHeight;
+    }
+
+    function escHtml(s) {
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function setCard(idx, state, latency) {
+        const card = document.getElementById(`step-${idx}`);
+        if (!card) return;
+        card.className = `step-card ${state}`;
+        const sl = card.querySelector('.step-status-label');
+        let existing = card.querySelector('.step-latency');
+        if (state === 'running') {
+            sl.innerHTML = '<span class="spinner"></span>&nbsp;Running…';
+        } else if (state === 'pass') {
+            sl.textContent = `✓ PASS — ${latency}ms`;
+            if (!existing) {
+                const l = document.createElement('div');
+                l.className = 'step-latency';
+                l.textContent = `${latency}ms`;
+                card.querySelector('.step-head').appendChild(l);
+            } else { existing.textContent = `${latency}ms`; }
+        } else if (state === 'fail') {
+            sl.textContent = `✗ FAIL — ${latency}ms`;
+        }
+    }
+
+    function resetAll() {
+        for (let i = 0; i < 10; i++) {
+            const card = document.getElementById(`step-${i}`);
+            if (!card) continue;
+            card.className = 'step-card idle';
+            card.querySelector('.step-status-label').textContent = 'Waiting…';
+            const l = card.querySelector('.step-latency');
+            if (l) l.remove();
+        }
+        document.getElementById('terminal').innerHTML =
+            '<div class="log-line"><span class="log-ts">--:--:--</span><span class="log-svc svc-system">system</span><span class="log-msg c-white">Connecting to SSE stream…<span class="term-cursor"></span></span></div>';
+        document.getElementById('summary').classList.remove('visible');
+        document.getElementById('liveDot').className = 'term-live-dot';
+        document.getElementById('liveLabel').textContent = 'Idle';
+    }
+
+    function resetDemo() {
+        if (es) { es.close(); es = null; }
+        running = false;
+        resetAll();
+        const btn = document.getElementById('runBtn');
+        btn.disabled = false;
+        btn.innerHTML = '<span>▶</span> Run Live Demo';
+    }
+
+    function startDemo() {
+        if (running) return;
+        running = true;
+        resetAll();
+        const btn = document.getElementById('runBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span>&nbsp;Streaming…';
+
+        document.getElementById('liveDot').className = 'term-live-dot active';
+        document.getElementById('liveLabel').textContent = 'Live';
+
+        es = new EventSource('/api/demo/stream');
+
+        es.addEventListener('step_start', e => {
+            const d = JSON.parse(e.data);
+            setCard(d.idx, 'running');
+        });
+
+        es.addEventListener('log', e => {
+            const d = JSON.parse(e.data);
+            appendLog(d.ts, d.service, d.msg, d.colour || 'white');
+        });
+
+        es.addEventListener('step_done', e => {
+            const d = JSON.parse(e.data);
+            setCard(d.idx, d.status, d.latency_ms);
+        });
+
+        es.addEventListener('key_info', e => {
+            const d = JSON.parse(e.data);
+            const fmt = n => n.toLocaleString() + ' B';
+            document.getElementById('live-pk').textContent  = fmt(d.pk_bytes);
+            document.getElementById('live-sk').textContent  = fmt(d.sk_bytes);
+            document.getElementById('live-sig').textContent = fmt(d.sig_bytes);
+            const badge = document.getElementById('live-key-badge');
+            badge.style.display = 'inline';
+            // Pulse green border on the row
+            const row = document.getElementById('live-key-row');
+            row.style.transition = 'background .4s';
+            row.style.background = 'rgba(34,197,94,.18)';
+            setTimeout(() => row.style.background = '', 1200);
+        });
+
+        es.addEventListener('summary', e => {
+            const d = JSON.parse(e.data);
+            showSummary(d);
+            btn.innerHTML = '<span>✓</span> Demo Complete';
+            document.getElementById('liveDot').className = 'term-live-dot';
+            document.getElementById('liveLabel').textContent = 'Done';
+            es.close(); es = null;
+            running = false;
+        });
+
+        es.onerror = () => {
+            appendLog('--:--:--','system','Stream ended or connection error.','yellow');
+            document.getElementById('liveDot').className = 'term-live-dot';
+            document.getElementById('liveLabel').textContent = 'Closed';
+            btn.disabled = false;
+            btn.innerHTML = '<span>↺</span> Run Again';
+            running = false;
+            if (es) { es.close(); es = null; }
+        };
+    }
+
+    function showSummary(result) {
+        const tbody = document.getElementById('summaryBody');
+        let rows = result.steps.map(s => `<tr>
+            <td>${escHtml(s.name)}</td>
+            <td style="color:var(--text-dim)">${phaseNames[s.phase]||''}</td>
+            <td>${s.status==='pass'
+                ? '<span class="badge-pass">✓ PASS</span>'
+                : '<span class="badge-fail">✗ FAIL</span>'}</td>
+            <td style="font-weight:600">${s.latency_ms} ms</td>
+        </tr>`).join('');
+        rows += `<tr class="total-row"><td colspan="3">Total time</td><td>${result.total_ms} ms</td></tr>`;
+        tbody.innerHTML = rows;
+        document.getElementById('scoreLabel').textContent = `${result.passed}/${result.total} Passed`;
+        document.getElementById('summary').classList.add('visible');
+        document.getElementById('summary').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+</script>
+</body>
+</html>

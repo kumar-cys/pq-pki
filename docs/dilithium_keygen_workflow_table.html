@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dilithium Key Generation Workflow - Final</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #1a1a1a;
+            padding: 50px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            font-size: 26px;
+            margin-bottom: 50px;
+            letter-spacing: 1px;
+            color: #000;
+        }
+        table {
+            border-collapse: collapse;
+            width: auto;
+            margin: 0 auto;
+        }
+        td {
+            padding: 0;
+            vertical-align: middle;
+        }
+        .step-cell {
+            padding: 20px 40px;
+            width: 320px;
+        }
+        .step-box {
+            background: #fff;
+            border: 2px solid #000;
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.1);
+        }
+        .step-title {
+            font-weight: 700;
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+        .step-desc {
+            font-size: 14px;
+            color: #444;
+            line-height: 1.5;
+        }
+        .arrow-row td {
+            height: 50px;
+            text-align: center;
+        }
+        .arrow-line {
+            display: inline-block;
+            width: 2px;
+            height: 50px;
+            background: #000;
+            position: relative;
+        }
+        .arrow-line::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: -5px;
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 10px solid #000;
+        }
+        .opt-cell {
+            padding-left: 50px;
+            width: 300px;
+        }
+        .opt-box {
+            background: #fafafa;
+            border: 1px solid #999;
+            border-radius: 4px;
+            padding: 15px;
+            font-size: 13px;
+            position: relative;
+        }
+        .opt-box::before {
+            content: '';
+            position: absolute;
+            left: -52px;
+            top: 50%;
+            width: 50px;
+            height: 1px;
+            border-top: 1px dashed #666;
+        }
+        .opt-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #333;
+        }
+        .opt-list {
+            margin: 0;
+            padding-left: 18px;
+            color: #555;
+        }
+        .opt-list li {
+            margin-bottom: 6px;
+        }
+        .spacer-cell {
+            width: 350px;
+        }
+        .footer {
+            margin-top: 80px;
+            font-size: 13px;
+            color: #888;
+            max-width: 700px;
+            text-align: center;
+            line-height: 1.8;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>CRYSTALS-DILITHIUM KEY GENERATION WORKFLOW</h1>
+
+    <table>
+        <!-- Row 1 -->
+        <tr>
+            <td class="spacer-cell"></td>
+            <td class="step-cell">
+                <div class="step-box">
+                    <div class="step-title">1. Parameter Initialization</div>
+                    <div class="step-desc">Select NIST Security Level (2, 3, or 5).<br>Set Matrix Dimensions (k, l).</div>
+                </div>
+            </td>
+            <td class="opt-cell">
+                <div class="opt-box">
+                    <div class="opt-title">Optimization:</div>
+                    <ul class="opt-list">
+                        <li>Precompute NTT Twiddle Factors</li>
+                        <li>AVX2 Vector Alignment</li>
+                    </ul>
+                </div>
+            </td>
+        </tr>
+
+        <!-- Arrow -->
+        <tr class="arrow-row">
+            <td></td>
+            <td><div class="arrow-line"></div></td>
+            <td></td>
+        </tr>
+
+        <!-- Row 2 -->
+        <tr>
+            <td></td>
+            <td class="step-cell">
+                <div class="step-box">
+                    <div class="step-title">2. Seed & Matrix Expansion</div>
+                    <div class="step-desc">Generate seeds &rho;, &rho;', &zeta;.<br>Expand &rho; into Polynomial Matrix A.</div>
+                </div>
+            </td>
+            <td></td>
+        </tr>
+
+        <!-- Arrow -->
+        <tr class="arrow-row">
+            <td></td>
+            <td><div class="arrow-line"></div></td>
+            <td></td>
+        </tr>
+
+        <!-- Row 3 -->
+        <tr>
+            <td></td>
+            <td class="step-cell">
+                <div class="step-box">
+                    <div class="step-title">3. Secret Vector Sampling</div>
+                    <div class="step-desc">Sample error vectors s<sub>1</sub> and s<sub>2</sub><br>from Centered Binomial Distribution.</div>
+                </div>
+            </td>
+            <td class="opt-cell">
+                <div class="opt-box">
+                    <div class="opt-title">Optimization:</div>
+                    <ul class="opt-list">
+                        <li>Fast SHAKE-128 Routines</li>
+                        <li>In-place Matrix A expansion</li>
+                    </ul>
+                </div>
+            </td>
+        </tr>
+
+        <!-- Arrow -->
+        <tr class="arrow-row">
+            <td></td>
+            <td><div class="arrow-line"></div></td>
+            <td></td>
+        </tr>
+
+        <!-- Row 4 -->
+        <tr>
+            <td></td>
+            <td class="step-cell">
+                <div class="step-box">
+                    <div class="step-title">4. NTT Transformation</div>
+                    <div class="step-desc">Transform Polynomials to Frequency<br>Domain for Fast Performance.</div>
+                </div>
+            </td>
+            <td></td>
+        </tr>
+
+        <!-- Arrow -->
+        <tr class="arrow-row">
+            <td></td>
+            <td><div class="arrow-line"></div></td>
+            <td></td>
+        </tr>
+
+        <!-- Row 5 -->
+        <tr>
+            <td></td>
+            <td class="step-cell">
+                <div class="step-box">
+                    <div class="step-title">5. Key Pair Construction</div>
+                    <div class="step-desc">Compute t = As<sub>1</sub> + s<sub>2</sub>.<br>Pack PK and SK into Bit-streams.</div>
+                </div>
+            </td>
+            <td class="opt-cell">
+                <div class="opt-box">
+                    <div class="opt-title">Optimization:</div>
+                    <ul class="opt-list">
+                        <li>In-Place NTT Execution</li>
+                        <li>Loop Unrolling for speed</li>
+                    </ul>
+                </div>
+            </td>
+        </tr>
+
+        <!-- Arrow -->
+        <tr class="arrow-row">
+            <td></td>
+            <td><div class="arrow-line"></div></td>
+            <td></td>
+        </tr>
+
+        <!-- Row 6 -->
+        <tr>
+            <td></td>
+            <td class="step-cell">
+                <div class="step-box">
+                    <div class="step-title">6. Integrity Verification</div>
+                    <div class="step-desc">Perform sign/verify trial check<br>to ensure key pair consistency.</div>
+                </div>
+            </td>
+            <td></td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        Based on NIST FIPS 204 Standard (ML-DSA).<br>
+        Documentation generated for PQ-PKI Project.
+    </div>
+
+</body>
+</html>

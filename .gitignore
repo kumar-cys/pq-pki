@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.whl
+venv/
+.venv/
+env/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Docker
+*.log
+test-dockerfile
+
+# Database files (generated at runtime)
+*.db
+*.sqlite3
+
+# Keys (sensitive — never commit)
+*.key
+*.pem
+
+# ML models (generated at runtime)
+*.pkl
+*.joblib
+
+# Node (if any frontend tooling)
+node_modules/
+
+# Byte-compiled
+*.pyc
+
+# Coverage / Testing
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Environment variables
+.env
+.env.local
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+.FullName

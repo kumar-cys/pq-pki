@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+data:
+  nginx.conf: |
+    worker_processes auto;
+    events { worker_connections 1024; }
+    http {
+      limit_req_zone $binary_remote_addr zone=ocsp_limit:10m rate=100r/m;
+      upstream ocsp_cluster { server pq-ocsp:8002; }
+      upstream ca_service   { server pq-ca:8001; }
+      upstream ct_service   { server ct-log:8003; }
+      upstream portal_service { server portal:8005; }
+      server {
+        listen 80;
+        location /ocsp { limit_req zone=ocsp_limit burst=20 nodelay; proxy_pass http://ocsp_cluster; }
+        location /ca/  { rewrite ^/ca/(.*) /$1 break; proxy_pass http://ca_service; }
+        location /ct/  { proxy_pass http://ct_service; }
+        location /     { proxy_pass http://portal_service; }
+      }
+    }

@@ -1,0 +1,176 @@
+<mxfile host="app.diagrams.net" agent="5.0" version="24.7.6">
+  <diagram name="OCSP DoS Detection" id="ocsp-dos">
+    <mxGraphModel dx="1100" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="1600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Flowchart: OCSP Query with DoS Detection Pipeline" style="text;html=1;align=center;fontSize=18;fontStyle=1;fontColor=#1a1a2e;" vertex="1" parent="1">
+          <mxGeometry x="140" y="20" width="550" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- START -->
+        <mxCell id="start" value="START" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="80" width="130" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Input -->
+        <mxCell id="s1" value="Client sends OCSP request&#xa;GET /ocsp/{serial_number}" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fixedSize=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="165" width="250" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 1 -->
+        <mxCell id="l1_label" value="LAYER 1: Nginx Rate Limiting" style="text;html=1;fontSize=11;fontStyle=5;fontColor=#666;align=center;" vertex="1" parent="1">
+          <mxGeometry x="260" y="260" width="210" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s2" value="Nginx checks rate limit&#xa;(100 requests/min per IP&#xa;burst capacity = 20)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="260" y="285" width="210" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d1" value="Nginx&#xa;limit&#xa;exceeded?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="305" y="385" width="120" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2 -->
+        <mxCell id="l2_label" value="LAYER 2: Redis IP Throttling" style="text;html=1;fontSize=11;fontStyle=5;fontColor=#666;align=center;" vertex="1" parent="1">
+          <mxGeometry x="260" y="520" width="210" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s3" value="Extract client IP address&#xa;from X-Forwarded-For header" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="260" y="545" width="210" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s4" value="Redis INCR counter for IP&#xa;Key: ocsp:rate:{ip}&#xa;TTL: 60 seconds window" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="253" y="635" width="225" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d2" value="Count&#xa;&gt; 100?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="305" y="730" width="120" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3 -->
+        <mxCell id="l3_label" value="LAYER 3: ML-Based Detection" style="text;html=1;fontSize=11;fontStyle=5;fontColor=#9673a6;align=center;" vertex="1" parent="1">
+          <mxGeometry x="255" y="855" width="220" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s5" value="Extract 6 traffic features:&#xa;req/s, unique_ips, avg_latency,&#xa;payload_size, burst_flag, time_of_day" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="240" y="880" width="250" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s6" value="Run Isolation Forest&#xa;Anomaly Detection Model" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="265" y="980" width="200" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d3" value="Anomaly&#xa;detected?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="305" y="1070" width="120" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- NB sub-branch -->
+        <mxCell id="s7" value="Run Naive Bayes&#xa;Classifier" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="570" y="1070" width="160" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d4" value="DDoS &amp;&#xa;confidence&#xa;&gt; 0.75?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="580" y="1160" width="140" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- BLOCK output -->
+        <mxCell id="block" value="Return HTTP 429&#xa;Too Many Requests&#xa;BLOCKED" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;fixedSize=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="500" width="210" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Normal OCSP processing -->
+        <mxCell id="l4_label" value="LAYER 4: OCSP Processing" style="text;html=1;fontSize=11;fontStyle=5;fontColor=#82b366;align=center;" vertex="1" parent="1">
+          <mxGeometry x="47" y="1100" width="210" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s8" value="Query CA Service&#xa;for certificate status&#xa;GET /get-cert/{serial}" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1125" width="210" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s9" value="Sign OCSP response&#xa;with Dilithium3 private key&#xa;(3293 byte signature)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1220" width="210" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s10" value="Return signed OCSP response&#xa;{serial, status, signature,&#xa;produced_at, responder_id}" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fixedSize=1;" vertex="1" parent="1">
+          <mxGeometry x="215" y="1340" width="270" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- END -->
+        <mxCell id="end" value="END" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="1460" width="130" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- EDGES -->
+        <mxCell id="e1" style="strokeColor=#333;strokeWidth=2;" edge="1" source="start" target="s1" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s1" target="s2" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s2" target="d1" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- D1 No → continue -->
+        <mxCell id="e4" style="strokeColor=#82b366;strokeWidth=2;" edge="1" source="d1" target="s3" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4l" value="No ✓" style="edgeLabel;html=1;fontSize=11;fontStyle=1;fontColor=#82b366;" connectable="0" vertex="1" parent="e4"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <!-- D1 Yes → block -->
+        <mxCell id="e5" style="strokeColor=#b85450;strokeWidth=2;" edge="1" source="d1" target="block" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5l" value="Yes ✗" style="edgeLabel;html=1;fontSize=11;fontStyle=1;fontColor=#b85450;" connectable="0" vertex="1" parent="e5"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <mxCell id="e6" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s3" target="s4" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s4" target="d2" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- D2 No → ML -->
+        <mxCell id="e8" style="strokeColor=#82b366;strokeWidth=2;" edge="1" source="d2" target="s5" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8l" value="No ✓" style="edgeLabel;html=1;fontSize=11;fontStyle=1;fontColor=#82b366;" connectable="0" vertex="1" parent="e8"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <!-- D2 Yes → block -->
+        <mxCell id="e9" style="strokeColor=#b85450;strokeWidth=2;" edge="1" source="d2" target="block" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="705" y="773" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9l" value="Yes ✗" style="edgeLabel;html=1;fontSize=11;fontStyle=1;fontColor=#b85450;" connectable="0" vertex="1" parent="e9"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <mxCell id="e10" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s5" target="s6" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s6" target="d3" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- D3 No → OCSP ok -->
+        <mxCell id="e12" style="strokeColor=#82b366;strokeWidth=2;" edge="1" source="d3" target="s8" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12l" value="No (Normal) ✓" style="edgeLabel;html=1;fontSize=11;fontStyle=1;fontColor=#82b366;" connectable="0" vertex="1" parent="e12"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <!-- D3 Yes → NB -->
+        <mxCell id="e13" style="strokeColor=#9673a6;strokeWidth=2;" edge="1" source="d3" target="s7" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13l" value="Yes (Anomaly)" style="edgeLabel;html=1;fontSize=11;fontStyle=1;fontColor=#9673a6;" connectable="0" vertex="1" parent="e13"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <mxCell id="e14" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s7" target="d4" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- D4 Yes → block -->
+        <mxCell id="e15" style="strokeColor=#b85450;strokeWidth=2;" edge="1" source="d4" target="block" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="790" y="1208" /><mxPoint x="790" y="533" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15l" value="Yes (DDoS) ✗" style="edgeLabel;html=1;fontSize=11;fontStyle=1;fontColor=#b85450;" connectable="0" vertex="1" parent="e15"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <!-- D4 No → allow -->
+        <mxCell id="e16" style="strokeColor=#82b366;strokeWidth=2;" edge="1" source="d4" target="s8" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="650" y="1300" /><mxPoint x="155" y="1300" /><mxPoint x="155" y="1125" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16l" value="No (Allow) ✓" style="edgeLabel;html=1;fontSize=11;fontStyle=1;fontColor=#82b366;" connectable="0" vertex="1" parent="e16"><mxGeometry relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry></mxCell>
+
+        <mxCell id="e17" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s8" target="s9" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e18" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s9" target="s10" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e19" style="strokeColor=#333;strokeWidth=2;" edge="1" source="s10" target="end" parent="1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Block to End -->
+        <mxCell id="e20" style="strokeColor=#b85450;strokeWidth=2;" edge="1" source="block" target="end" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="830" y="533" /><mxPoint x="830" y="1485" /></Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
